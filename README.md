@@ -1,10 +1,23 @@
-<p align="center"><img src="docs/icon.png" alt="tradecraft icon" width="96"></p>
+<div align="center">
+
+<img src="docs/social-preview.png" alt="tradecraft: build an AI skill that does one job the way a named expert does it" width="100%">
 
 # tradecraft
 
 **Name an expert whose work you admire. tradecraft studies what they actually do and builds a skill that does one real job their way, then tests it against plain Claude.**
 
-[Landing page](https://gloriamu0001.github.io/tradecraft/) · [Getting started](docs/getting-started.md) · [The showcase](#the-showcase-simon-willison) · [Install](#install)
+It works from the expert's real work, keeps only what plain Claude would not do anyway, and hands you a tested skill you can use in your own name.
+
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/gloriamu0001/tradecraft)](https://github.com/gloriamu0001/tradecraft/releases/latest)
+![Built for Claude Code](https://img.shields.io/badge/built%20for-Claude%20Code-D97757)
+[![Security scan](https://github.com/gloriamu0001/tradecraft/actions/workflows/scan.yml/badge.svg)](https://github.com/gloriamu0001/tradecraft/actions/workflows/scan.yml)
+
+[Landing page](https://gloriamu0001.github.io/tradecraft/) · [The showcase](#the-showcase-simon-willison) · [Install](#install) · [Never used a terminal? Start here](docs/getting-started.md)
+
+</div>
+
+---
 
 ## Why tradecraft
 
@@ -24,16 +37,6 @@ Most "think like an expert" prompts copy what experts say about their work. What
 ## How a build runs
 
 You have one conversation with tradecraft at the start. After that it works on its own, and asks again only if it cannot read a key source.
-
-```mermaid
-flowchart TD
-    A[1. Align: scan the expert's public work and count the real examples of each job] --> B{{You pick the job}}
-    B --> C[2. Research: collect every real example, and do the job twice with no skill]
-    C --> D[3. Extract: keep only what the expert does differently]
-    D --> E[4. Package: write the skill and trace every statement to the evidence]
-    E --> F[5. Test: fresh AI agents run three tests, then one round of fixes]
-    F --> G[Hand-over: the job's label, tested, usable with named caveats or not proven, and the skill]
-```
 
 | Step | What happens | Model |
 | --- | --- | --- |
