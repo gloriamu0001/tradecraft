@@ -1,0 +1,28 @@
+name: A build went wrong
+description: tradecraft stopped, asked too much, cost far more than expected, or produced a broken skill.
+labels: ["build-problem"]
+body:
+  - type: input
+    id: expert
+    attributes:
+      label: Expert and job
+      placeholder: "e.g. Paul Graham, judge a startup idea"
+    validations: {required: true}
+  - type: input
+    id: host
+    attributes:
+      label: App and model
+      placeholder: "e.g. Claude Code 2.x with Opus"
+    validations: {required: true}
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where it went wrong
+      options: ["Step 1: Align (the first screen)", "Step 2: Research", "Step 3: Extract", "Step 4: Package", "Step 5: Test and hand over", "Install", "Not sure"]
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Paste the last message and, if you can, the last lines of research/log.md. Remove anything private.
+    validations: {required: true}

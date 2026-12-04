@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/gloriamu0001/tradecraft/discussions
+    about: Ask how to use tradecraft, share a skill you built, or float an idea.
+  - name: Security problem
+    url: https://github.com/gloriamu0001/tradecraft/security/advisories/new
+    about: Report text that could make an assistant act against its user. Please report privately.

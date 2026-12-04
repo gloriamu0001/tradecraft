@@ -1,0 +1,117 @@
+name: Release
+
+# Every push to main that changes a skill releases a new version, so
+# installed copies update. The version lives in .claude-plugin/plugin.json.
+#
+# - Patch bump (1.0.0 -> 1.0.1) happens automatically.
+# - For a minor or major bump, set the new version in plugin.json yourself
+#   in the same push. The workflow then releases that version as it is.
+# - Release notes come from the "## [Unreleased]" section of CHANGELOG.md.
+#   If that section is empty, the notes list the skills that changed.
+# - "Run workflow" on the Actions tab releases the current state by hand.
+on:
+  push:
+    branches: [main]
+    paths: ["skills/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Decide the version and update plugin.json and CHANGELOG.md
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, datetime
+          p = ".claude-plugin/plugin.json"
+          cur = json.load(open(p))["version"]
+          before = os.environ.get("BEFORE", "")
+          old = None
+          if before and not set(before) <= {"0"}:
+              try:
+                  old = json.loads(subprocess.check_output(["git", "show", f"{before}:{p}"]))["version"]
+              except Exception:
+                  old = None
+          tags = subprocess.check_output(["git", "tag", "--list", "v*"]).decode().split()
+          def parse(v):
+              return tuple(int(x) for x in re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", v).groups())
+          released = [parse(t) for t in tags if re.match(r"^v\d+\.\d+\.\d+$", t)]
+          top = max(released) if released else None
+          if old is not None and cur != old and f"v{cur}" not in tags:
+              new = cur                      # set by hand in this push
+          elif f"v{cur}" not in tags and (top is None or parse(cur) > top):
+              new = cur                      # never released yet
+          else:
+              a, b, c = max([parse(cur)] + released)
+              new = f"{a}.{b}.{c + 1}"       # automatic patch bump
+          d = json.load(open(p)); d["version"] = new
+          json.dump(d, open(p, "w"), indent=2, ensure_ascii=False); open(p, "a").write("\n")
+
+          changed = []
+          if before and not set(before) <= {"0"}:
+              try:
+                  out = subprocess.check_output(["git", "diff", "--name-only", before, "HEAD", "--", "skills"]).decode()
+                  changed = sorted({f.split("/")[1] for f in out.split() if f.count("/") >= 2})
+              except Exception:
+                  changed = []
+          cl = open("CHANGELOG.md").read()
+          today = datetime.date.today().isoformat()
+          m = re.search(r"^## \[Unreleased\]\n(.*?)(?=^## \[|\Z)", cl, re.S | re.M)
+          notes = m.group(1).strip() if m else ""
+          if not notes:
+              notes = "- Updated skills: " + (", ".join(f"`{s}`" for s in changed) if changed else "see the commit history") + "."
+          section = f"## [{new}] - {today}\n\n{notes}\n\n"
+          if m:
+              cl = cl[:m.start()] + "## [Unreleased]\n\n" + section + cl[m.end():]
+          else:
+              cl = re.sub(r"^(## \[)", "## [Unreleased]\n\n" + section + r"\1", cl, count=1, flags=re.M)
+          open("CHANGELOG.md", "w").write(cl)
+          open("/tmp/notes.md", "w").write(notes + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"version={new}\n")
+          PY
+
+      - name: Commit and tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .claude-plugin/plugin.json CHANGELOG.md
+          git diff --cached --quiet || git commit -m "Release v$VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
+
+      - name: Zip each skill folder
+        run: |
+          mkdir -p dist
+          cd skills
+          for d in */; do
+            name="${d%/}"
+            zip -rq "../dist/${name}.zip" "$name" -x '*.DS_Store'
+          done
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" dist/*.zip \
+            --title "tradecraft v$VERSION" \
+            --notes-file /tmp/notes.md --latest

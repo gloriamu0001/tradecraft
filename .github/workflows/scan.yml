@@ -1,0 +1,23 @@
+name: Security scan
+
+# Static scan of every skill with Cisco AI Defense skill-scanner.
+# No API keys: the static analyzers only. A pass means no known risky
+# pattern was found; it is a hygiene check, not a guarantee.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  scan:
+    uses: cisco-ai-defense/skill-scanner/.github/workflows/scan-skills.yml@2.3.2
+    with:
+      scanner_version: "2.3.2"
+      skill_path: skills
+      format: summary
+      upload_sarif: false
+    permissions:
+      security-events: write
+      contents: read
+      actions: read

@@ -1,0 +1,25 @@
+{
+  "name": "tradecraft",
+  "displayName": "tradecraft: work the way an expert works",
+  "description": "Builds a skill that does one real job the way a named expert does it, from their public work, and tests it against the plain AI. Includes way-of-simon-willison, a skill it built.",
+  "author": {
+    "name": "gloriamu0001",
+    "url": "https://github.com/gloriamu0001"
+  },
+  "homepage": "https://gloriamu0001.github.io/tradecraft/",
+  "repository": "https://github.com/gloriamu0001/tradecraft",
+  "license": "CC-BY-NC-SA-4.0",
+  "keywords": [
+    "expert",
+    "skill-builder",
+    "learn-from-experts",
+    "distill",
+    "workflow",
+    "claude-code"
+  ],
+  "version": "0.1.0",
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/gloriamu0001/tradecraft/blob/main/docs/privacy.md",
+  "documentationUrl": "https://github.com/gloriamu0001/tradecraft/blob/main/docs/getting-started.md",
+  "supportUrl": "https://github.com/gloriamu0001/tradecraft/issues/new/choose"
+}

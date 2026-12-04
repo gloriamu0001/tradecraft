@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to tradecraft are listed here. Versions follow [semantic versioning](https://semver.org).
+
+## [Unreleased]
+
+First public release.
+
+- `tradecraft`: builds a `way-of-<expert>` skill from a named person's public work in five steps (align, research, extract, package, test and hand over), with three tests by fresh agents and an honest label for each job.
+- `way-of-simon-willison`: an example skill built by tradecraft. It builds a small one-page web tool for a repeated task by prompting an AI model, and hands over the tool and its build prompt. Label: tested. It gives evidence about Simon Willison only when you ask why.
+- Install as a Claude Code plugin marketplace, as a zip for the Claude app (the showcase skill), or with `npx skills`.
+- Licensed CC BY-NC-SA 4.0.
