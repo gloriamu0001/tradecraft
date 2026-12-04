@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/social-preview.png" alt="tradecraft: build an AI skill that does one job the way a named expert does it" width="100%">
-
 # tradecraft
 
 **Name an expert whose work you admire. tradecraft studies what they actually do and builds a skill that does one real job their way, then tests it against plain Claude.**
@@ -14,6 +12,8 @@ It works from the expert's real work, keeps only what plain Claude would not do 
 [![Security scan](https://github.com/gloriamu0001/tradecraft/actions/workflows/scan.yml/badge.svg)](https://github.com/gloriamu0001/tradecraft/actions/workflows/scan.yml)
 
 [Landing page](https://gloriamu0001.github.io/tradecraft/) · [The showcase](#the-showcase-simon-willison) · [Install](#install) · [Never used a terminal? Start here](docs/getting-started.md)
+
+<img src="docs/social-preview.png" alt="tradecraft: build an AI skill that does one job the way a named expert does it" width="100%">
 
 </div>
 
