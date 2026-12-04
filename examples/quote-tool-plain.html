@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote maker</title>
+<style>
+  :root {
+    --accent: #1f3a5f;
+    --line: #d9dde3;
+    --muted: #6b7280;
+    --bg: #eef1f5;
+    --danger: #b42318;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1f2328;
+    background: var(--bg);
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 10px 20px;
+    background: #fff; border-bottom: 1px solid var(--line);
+  }
+  .toolbar h1 { font-size: 17px; margin: 0; }
+  .toolbar .status { color: var(--muted); font-size: 12px; }
+  .toolbar .status.error { color: var(--danger); font-weight: 600; }
+  .toolbar .actions { margin-left: auto; display: flex; gap: 8px; }
+
+  button {
+    font: inherit; cursor: pointer;
+    padding: 7px 12px; border-radius: 6px;
+    border: 1px solid #c4c9d1; background: #fff; color: #1f2328;
+  }
+  button:hover { background: #f4f6f8; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { filter: brightness(1.1); }
+  button.small { padding: 3px 8px; font-size: 12px; }
+  button.icon { padding: 2px 7px; line-height: 1.2; color: var(--muted); }
+  button.icon.del:hover { color: var(--danger); border-color: var(--danger); }
+  button.chip { border-radius: 999px; padding: 4px 11px; font-size: 13px; }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap;
+    padding: 20px;
+  }
+  .editor { flex: 0 0 470px; max-width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .preview-wrap { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h2, .card > summary { font-size: 14px; font-weight: 650; margin: 0 0 10px; }
+  details.card > summary { cursor: pointer; margin: 0; }
+  details.card[open] > summary { margin-bottom: 12px; }
+  .card h3 { font-size: 13px; margin: 16px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  label > input, label > textarea, label > select { margin-top: 3px; }
+  input, textarea, select {
+    font: inherit; color: inherit;
+    width: 100%; padding: 6px 8px;
+    border: 1px solid #c4c9d1; border-radius: 6px; background: #fff;
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 56px; }
+  input[type=number] { text-align: right; }
+  input[type=color] { padding: 2px; height: 32px; width: 60px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 12px; }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* Line item rows */
+  .items-head, .item-row {
+    display: grid; grid-template-columns: 1fr 64px 80px 86px 66px; gap: 6px; align-items: center;
+  }
+  .items-head { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .items-head span:nth-child(n+2):nth-child(-n+4) { text-align: right; }
+  .item-row { margin-bottom: 6px; }
+  .item-row .amt { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-row .btns { display: flex; gap: 2px; justify-content: flex-end; }
+  .item-row .btns button { padding: 1px 5px; font-size: 12px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+  .rate-row { display: grid; grid-template-columns: 1fr 110px 30px; gap: 6px; margin-bottom: 6px; align-items: center; }
+
+  .totals-mini { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-weight: 650; font-size: 15px; }
+
+  .logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .logo-row img { max-height: 40px; max-width: 120px; border: 1px solid var(--line); border-radius: 4px; padding: 2px; background: #fff; }
+
+  /* ---------- The quote document ---------- */
+  .paper {
+    width: 210mm; min-height: 297mm;
+    padding: 18mm 18mm 16mm;
+    background: #fff;
+    box-shadow: 0 2px 14px rgba(0,0,0,.12);
+    color: #1f2328;
+    font-size: 10.5pt; line-height: 1.45;
+  }
+  .q-top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+  .q-from { color: #444; font-size: 9.5pt; }
+  .q-from .addr { white-space: pre-line; }
+  .q-from .q-name { font-size: 15pt; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+  .q-logo { max-height: 22mm; max-width: 60mm; display: block; margin-bottom: 8px; }
+  .q-title { text-align: right; }
+  .q-title h1 { margin: 0 0 6px; font-size: 24pt; letter-spacing: .08em; color: var(--accent); font-weight: 700; }
+  .q-meta { border-collapse: collapse; margin-left: auto; font-size: 9.5pt; }
+  .q-meta td { padding: 1px 0 1px 14px; text-align: right; white-space: nowrap; }
+  .q-meta td:first-child { color: var(--muted); }
+
+  .q-client { margin-top: 12mm; display: flex; justify-content: space-between; gap: 24px; }
+  .q-label { font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 3px; }
+  .q-client .addr { white-space: pre-line; }
+  .q-client .cname { font-weight: 650; }
+  .q-subject { margin-top: 8mm; font-size: 11.5pt; }
+  .q-subject strong { color: var(--accent); }
+
+  table.q-items { width: 100%; border-collapse: collapse; margin-top: 6mm; font-variant-numeric: tabular-nums; }
+  .q-items th {
+    font-size: 8pt; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--accent);
+    padding: 6px 8px; text-align: left; font-weight: 600;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .q-items td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .q-items td.desc { white-space: pre-line; }
+  .q-items .num { text-align: right; white-space: nowrap; }
+  .q-items tr { page-break-inside: avoid; break-inside: avoid; }
+  .q-empty td { color: var(--muted); font-style: italic; text-align: center; padding: 18px; }
+
+  .q-totals { margin-left: auto; margin-top: 4mm; border-collapse: collapse; min-width: 75mm; font-variant-numeric: tabular-nums; page-break-inside: avoid; break-inside: avoid; }
+  .q-totals td { padding: 4px 8px; }
+  .q-totals td:last-child { text-align: right; white-space: nowrap; }
+  .q-totals tr.grand td {
+    border-top: 2px solid var(--accent); font-weight: 700; font-size: 13pt; padding-top: 8px; color: var(--accent);
+  }
+
+  .q-notes { margin-top: 10mm; white-space: pre-line; page-break-inside: avoid; break-inside: avoid; }
+  .q-notes + .q-notes { margin-top: 6mm; }
+  .q-footer {
+    margin-top: 12mm; padding-top: 4mm; border-top: 1px solid var(--line);
+    font-size: 8.5pt; color: var(--muted); text-align: center;
+  }
+  .placeholder { color: #b0b6bf; font-style: italic; }
+
+  /* ---------- Print ---------- */
+  @media print {
+    @page { size: A4; margin: 14mm 14mm 14mm; }
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .layout { display: block; padding: 0; }
+    .preview-wrap { display: block; }
+    .paper { width: auto; min-height: 0; padding: 0; box-shadow: none; }
+    .placeholder { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .editor { flex-basis: 100%; }
+    .paper { width: 100%; padding: 8mm; min-height: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="toolbar no-print">
+  <h1>Quote maker</h1>
+  <span id="status" class="status"></span>
+  <div class="actions">
+    <button id="btnNew" type="button">New quote</button>
+    <button id="btnPrint" type="button" class="primary">Print / Save as PDF</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="editor no-print">
+
+    <!-- Settings: remembered between quotes -->
+    <details id="setupBox" class="card">
+      <summary>⚙︎ My company details &amp; usual rates <span class="hint">(remembered)</span></summary>
+
+      <h3>Company</h3>
+      <div class="logo-row">
+        <img id="logoThumb" alt="" hidden>
+        <button type="button" class="small" id="btnLogo">Add logo…</button>
+        <button type="button" class="small" id="btnLogoRemove" hidden>Remove logo</button>
+        <input type="file" id="logoFile" accept="image/*" hidden>
+      </div>
+      <label>Company / your name<input data-s="company.name" placeholder="Acme Consulting"></label>
+      <label>Address<textarea data-s="company.address" rows="3" placeholder="Street 1&#10;1234 AB City&#10;Country"></textarea></label>
+      <div class="grid2">
+        <label>Email<input data-s="company.email" type="email"></label>
+        <label>Phone<input data-s="company.phone"></label>
+        <label>Website<input data-s="company.website"></label>
+        <label>VAT / tax number<input data-s="company.vatNumber"></label>
+      </div>
+      <label>Bank / payment details<textarea data-s="company.bank" rows="2" placeholder="IBAN NL00 BANK 0123 4567 89 · BIC BANKNL2A"></textarea></label>
+
+      <h3>Usual rates</h3>
+      <div id="rates"></div>
+      <button type="button" class="small" id="btnAddRate">+ Add a rate</button>
+      <p class="hint">These appear as one-click buttons under Line items.</p>
+
+      <h3>Defaults</h3>
+      <div class="grid3">
+        <label>Currency
+          <select data-s="currency">
+            <option value="EUR">EUR €</option>
+            <option value="GBP">GBP £</option>
+            <option value="USD">USD $</option>
+            <option value="CHF">CHF</option>
+            <option value="CAD">CAD $</option>
+            <option value="AUD">AUD $</option>
+            <option value="SEK">SEK kr</option>
+            <option value="NOK">NOK kr</option>
+            <option value="DKK">DKK kr</option>
+            <option value="PLN">PLN zł</option>
+          </select>
+        </label>
+        <label>VAT %<input data-s="vatRate" type="number" step="any" min="0"></label>
+        <label>Valid for (days)<input data-s="validDays" type="number" step="1" min="0"></label>
+      </div>
+      <div class="grid2">
+        <label>Quote number prefix<input data-s="prefix" placeholder="Q-"></label>
+        <label>Accent colour<input data-s="accent" type="color"></label>
+      </div>
+      <label>Standard terms (printed on every quote)<textarea data-s="terms" rows="3"></textarea></label>
+
+      <h3>Backup</h3>
+      <p class="hint" style="margin-bottom:8px">Details are stored in this browser only. Keep a backup file in case browser data gets cleared, or to move to another computer.</p>
+      <div class="row-actions">
+        <button type="button" class="small" id="btnExport">Download backup</button>
+        <button type="button" class="small" id="btnImport">Restore from backup…</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </details>
+
+    <!-- This quote -->
+    <div class="card">
+      <h2>Quote</h2>
+      <div class="grid3">
+        <label>Quote number<input data-d="number"></label>
+        <label>Date<input data-d="date" type="date"></label>
+        <label>Valid for (days)<input data-d="validDays" type="number" step="1" min="0"></label>
+      </div>
+      <label>Client company / name<input data-d="client.name"></label>
+      <div class="grid2">
+        <label>Contact person<input data-d="client.contact"></label>
+        <label>Client reference / PO<input data-d="client.ref"></label>
+      </div>
+      <label>Client address<textarea data-d="client.address" rows="2"></textarea></label>
+      <label>Subject / project<input data-d="subject" placeholder="e.g. Website strategy workshop"></label>
+    </div>
+
+    <div class="card">
+      <h2>Line items</h2>
+      <div class="items-head"><span>Description</span><span>Hours</span><span>Rate</span><span>Amount</span><span></span></div>
+      <div id="items"></div>
+      <div class="quick" id="quick"></div>
+    </div>
+
+    <div class="card">
+      <h2>Discount &amp; VAT</h2>
+      <div class="grid3">
+        <label>Discount type
+          <select data-d="discountType">
+            <option value="percent">Percentage %</option>
+            <option value="amount">Fixed amount</option>
+          </select>
+        </label>
+        <label>Discount<input data-d="discountValue" type="number" step="any" min="0" placeholder="0"></label>
+        <label>VAT %<input data-d="vatRate" type="number" step="any" min="0"></label>
+      </div>
+      <div class="totals-mini"><span>Total</span><span id="miniTotal"></span></div>
+    </div>
+
+    <div class="card">
+      <h2>Notes for this quote</h2>
+      <textarea data-d="notes" rows="3" placeholder="Optional – scope, assumptions, timing…"></textarea>
+    </div>
+  </section>
+
+  <section class="preview-wrap">
+    <article id="quote" class="paper" aria-label="Quote preview"></article>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const SKEY = 'quoteMaker.settings.v1';
+  const DKEY = 'quoteMaker.draft.v1';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  // ---------- State ----------
+  const defaultSettings = () => ({
+    company: { name: '', address: '', email: '', phone: '', website: '', vatNumber: '', bank: '', logo: '' },
+    rates: [{ name: 'Consulting', rate: 100 }],
+    currency: 'EUR',
+    vatRate: 21,
+    validDays: 30,
+    prefix: 'Q-',
+    accent: '#1f3a5f',
+    nextNumber: 1,
+    terms: 'Prices are excluding VAT unless stated otherwise.\nInvoiced on completion; payment within 30 days of invoice date.'
+  });
+
+  function load(key) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
+    catch (e) { return null; }
+  }
+
+  function normaliseSettings(obj) {
+    const def = defaultSettings();
+    const s = Object.assign(def, obj && typeof obj === 'object' ? obj : {});
+    s.company = Object.assign(defaultSettings().company, s.company || {});
+    if (!Array.isArray(s.rates)) s.rates = [];
+    s.nextNumber = Math.max(1, parseInt(s.nextNumber, 10) || 1);
+    return s;
+  }
+
+  let settings = normaliseSettings(load(SKEY));
+  let draft = load(DKEY);
+
+  const pad = n => String(n).padStart(2, '0');
+  function todayISO() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  function formatQuoteNumber(n) { return `${settings.prefix || ''}${new Date().getFullYear()}-${String(n).padStart(3, '0')}`; }
+  const blankItem = (rate = '') => ({ desc: '', hours: '', rate });
+
+  function newDraft() {
+    const n = settings.nextNumber;
+    settings.nextNumber = n + 1;
+    const firstRate = settings.rates.find(r => r.name || r.rate);
+    return {
+      number: formatQuoteNumber(n),
+      date: todayISO(),
+      validDays: settings.validDays,
+      client: { name: '', contact: '', ref: '', address: '' },
+      subject: '',
+      items: [firstRate ? { desc: firstRate.name || '', hours: '', rate: firstRate.rate } : blankItem()],
+      discountType: 'percent',
+      discountValue: '',
+      vatRate: settings.vatRate,
+      notes: ''
+    };
+  }
+
+  if (!draft || !Array.isArray(draft.items)) draft = newDraft();
+  draft.client = Object.assign({ name: '', contact: '', ref: '', address: '' }, draft.client || {});
+
+  // ---------- Money maths (all in whole cents to avoid rounding errors) ----------
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    const n = parseFloat(String(v ?? '').replace(',', '.'));
+    return isFinite(n) ? n : 0;
+  }
+  // Round to whole cents; toFixed first removes float noise such as 100.49999999 for 1.005*100
+  const roundCents = x => Math.round(Number(x.toFixed(6)));
+
+  function calc(d) {
+    const lines = d.items.map(it => roundCents(num(it.hours) * num(it.rate) * 100));
+    const subtotal = lines.reduce((a, b) => a + b, 0);
+    const dVal = Math.max(0, num(d.discountValue));
+    let discount = d.discountType === 'amount' ? roundCents(dVal * 100) : roundCents(subtotal * dVal / 100);
+    discount = Math.min(discount, Math.max(subtotal, 0));
+    const net = subtotal - discount;
+    const vatRate = Math.max(0, num(d.vatRate));
+    const vat = roundCents(net * vatRate / 100);
+    return { lines, subtotal, discount, discountPct: dVal, net, vatRate, vat, total: net + vat };
+  }
+
+  // ---------- Formatting ----------
+  function money(cents) {
+    const value = cents / 100;
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: settings.currency || 'EUR' }).format(value);
+    } catch (e) {
+      return (settings.currency || '') + ' ' + value.toFixed(2);
+    }
+  }
+  const moneyNum = v => money(roundCents(num(v) * 100));
+  const fmtNum = v => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(num(v));
+  const fmtPct = v => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v) + '%';
+  function parseISO(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  const fmtDate = d => d ? new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(d) : '';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const trim = s => String(s ?? '').trim();
+
+  // ---------- Saving ----------
+  const statusEl = $('#status');
+  function setStatus(msg, isError) {
+    statusEl.textContent = msg;
+    statusEl.classList.toggle('error', !!isError);
+  }
+  function save() {
+    try {
+      localStorage.setItem(SKEY, JSON.stringify(settings));
+      localStorage.setItem(DKEY, JSON.stringify(draft));
+      setStatus('✓ Saved in this browser');
+    } catch (e) {
+      setStatus('⚠ Could not save – your browser is blocking storage, or the logo is too large.', true);
+    }
+  }
+
+  // ---------- Path helpers for data-s / data-d bindings ----------
+  const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+  function setPath(obj, path, value) {
+    const keys = path.split('.');
+    const last = keys.pop();
+    const target = keys.reduce((o, k) => (o[k] = o[k] || {}), obj);
+    target[last] = value;
+  }
+  function fillBoundInputs() {
+    $$('[data-s]').forEach(el => { const v = getPath(settings, el.dataset.s); el.value = v ?? ''; });
+    $$('[data-d]').forEach(el => { const v = getPath(draft, el.dataset.d); el.value = v ?? ''; });
+  }
+
+  // ---------- Editors ----------
+  const itemsEl = $('#items');
+  function renderItems() {
+    const c = calc(draft);
+    itemsEl.innerHTML = draft.items.map((it, i) => `
+      <div class="item-row" data-i="${i}">
+        <input data-f="desc" value="${esc(it.desc)}" placeholder="Description">
+        <input data-f="hours" type="number" step="any" min="0" value="${esc(it.hours)}" placeholder="0">
+        <input data-f="rate" type="number" step="any" value="${esc(it.rate)}" placeholder="0.00">
+        <span class="amt">${money(c.lines[i])}</span>
+        <span class="btns">
+          <button type="button" class="icon" data-act="up" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="icon del" data-act="del" title="Remove line">✕</button>
+        </span>
+      </div>`).join('');
+  }
+
+  itemsEl.addEventListener('input', e => {
+    const row = e.target.closest('.item-row');
+    if (!row || !e.target.dataset.f) return;
+    const i = +row.dataset.i;
+    draft.items[i][e.target.dataset.f] = e.target.value;
+    row.querySelector('.amt').textContent = money(calc(draft).lines[i]);
+    changed();
+  });
+  itemsEl.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const i = +btn.closest('.item-row').dataset.i;
+    if (btn.dataset.act === 'del') {
+      draft.items.splice(i, 1);
+      if (!draft.items.length) draft.items.push(blankItem());
+    } else if (btn.dataset.act === 'up' && i > 0) {
+      [draft.items[i - 1], draft.items[i]] = [draft.items[i], draft.items[i - 1]];
+    }
+    renderItems();
+    changed();
+  });
+
+  function addLine(desc, rate) {
+    const last = draft.items[draft.items.length - 1];
+    const lastIsBlank = last && !trim(last.desc) && !trim(last.hours);
+    let idx;
+    if (lastIsBlank) { last.desc = desc; last.rate = rate; idx = draft.items.length - 1; }
+    else { draft.items.push({ desc, hours: '', rate }); idx = draft.items.length - 1; }
+    renderItems();
+    changed();
+    const row = itemsEl.querySelector(`.item-row[data-i="${idx}"]`);
+    const focusEl = row && row.querySelector(desc ? '[data-f="hours"]' : '[data-f="desc"]');
+    if (focusEl) focusEl.focus();
+  }
+
+  const quickEl = $('#quick');
+  function renderQuick() {
+    const btns = settings.rates
+      .map((r, i) => ({ r, i }))
+      .filter(({ r }) => trim(r.name) || trim(r.rate))
+      .map(({ r, i }) => `<button type="button" class="chip" data-rate="${i}">+ ${esc(r.name || 'Rate')} · ${esc(moneyNum(r.rate))}/h</button>`)
+      .join('');
+    quickEl.innerHTML = btns + `<button type="button" class="chip" data-blank>+ Blank line</button>`;
+  }
+  quickEl.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-blank')) return addLine('', '');
+    const r = settings.rates[+b.dataset.rate];
+    if (r) addLine(r.name || '', r.rate);
+  });
+
+  const ratesEl = $('#rates');
+  function renderRates() {
+    ratesEl.innerHTML = settings.rates.map((r, i) => `
+      <div class="rate-row" data-i="${i}">
+        <input data-f="name" value="${esc(r.name)}" placeholder="e.g. Strategy session">
+        <input data-f="rate" type="number" step="any" value="${esc(r.rate)}" placeholder="Rate / hour">
+        <button type="button" class="icon del" title="Remove rate">✕</button>
+      </div>`).join('') || '<p class="hint">No rates saved yet.</p>';
+  }
+  ratesEl.addEventListener('input', e => {
+    const row = e.target.closest('.rate-row');
+    if (!row || !e.target.dataset.f) return;
+    settings.rates[+row.dataset.i][e.target.dataset.f] = e.target.value;
+    renderQuick();
+    save();
+  });
+  ratesEl.addEventListener('click', e => {
+    if (!e.target.closest('button.del')) return;
+    settings.rates.splice(+e.target.closest('.rate-row').dataset.i, 1);
+    renderRates(); renderQuick(); save();
+  });
+  $('#btnAddRate').addEventListener('click', () => {
+    settings.rates.push({ name: '', rate: '' });
+    renderRates(); renderQuick(); save();
+    const inputs = $$('.rate-row input[data-f="name"]', ratesEl);
+    inputs[inputs.length - 1].focus();
+  });
+
+  // Generic bound fields
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset.s) {
+      setPath(settings, el.dataset.s, el.value);
+      if (el.dataset.s === 'currency') { renderItems(); renderQuick(); }
+      if (el.dataset.s === 'accent') applyAccent();
+      changed();
+    } else if (el.dataset.d) {
+      setPath(draft, el.dataset.d, el.value);
+      changed();
+    }
+  });
+
+  // ---------- Logo ----------
+  const logoFile = $('#logoFile');
+  $('#btnLogo').addEventListener('click', () => logoFile.click());
+  $('#btnLogoRemove').addEventListener('click', () => { settings.company.logo = ''; renderLogoThumb(); changed(); });
+  logoFile.addEventListener('change', () => {
+    const file = logoFile.files[0];
+    logoFile.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // Shrink large images so they fit comfortably in browser storage
+        if (!img.naturalWidth || !img.naturalHeight) { settings.company.logo = reader.result; }
+        else {
+          const scale = Math.min(1, 600 / Math.max(img.naturalWidth, img.naturalHeight));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.naturalWidth * scale);
+          cv.height = Math.round(img.naturalHeight * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          settings.company.logo = cv.toDataURL('image/png');
+        }
+        renderLogoThumb(); changed();
+      };
+      img.onerror = () => alert('Sorry, that image could not be read.');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  function renderLogoThumb() {
+    const has = !!settings.company.logo;
+    const t = $('#logoThumb');
+    t.hidden = !has; if (has) t.src = settings.company.logo; else t.removeAttribute('src');
+    $('#btnLogo').textContent = has ? 'Change logo…' : 'Add logo…';
+    $('#btnLogoRemove').hidden = !has;
+  }
+
+  function applyAccent() {
+    const a = /^#[0-9a-f]{6}$/i.test(settings.accent || '') ? settings.accent : '#1f3a5f';
+    document.documentElement.style.setProperty('--accent', a);
+  }
+
+  // ---------- Preview ----------
+  const quoteEl = $('#quote');
+  const ph = text => `<span class="placeholder">${esc(text)}</span>`;
+
+  function renderPreview() {
+    const co = settings.company;
+    const c = calc(draft);
+    const date = parseISO(draft.date);
+    const validDays = Math.max(0, Math.round(num(draft.validDays)));
+    const validUntil = date ? new Date(date.getFullYear(), date.getMonth(), date.getDate() + validDays) : null;
+
+    const contactBits = [co.email, co.phone, co.website].map(trim).filter(Boolean).map(esc).join('  ·  ');
+
+    const rows = draft.items
+      .map((it, i) => ({ it, amt: c.lines[i] }))
+      .filter(({ it }) => trim(it.desc) || num(it.hours) || num(it.rate))
+      .map(({ it, amt }) => `
+        <tr>
+          <td class="desc">${esc(trim(it.desc))}</td>
+          <td class="num">${fmtNum(it.hours)}</td>
+          <td class="num">${moneyNum(it.rate)}</td>
+          <td class="num">${money(amt)}</td>
+        </tr>`).join('');
+
+    const totals = [];
+    if (c.discount) {
+      totals.push(`<tr><td>Subtotal</td><td>${money(c.subtotal)}</td></tr>`);
+      const label = draft.discountType === 'amount' ? 'Discount' : `Discount (${fmtPct(c.discountPct)})`;
+      totals.push(`<tr><td>${label}</td><td>− ${money(c.discount)}</td></tr>`);
+    }
+    totals.push(`<tr><td>${c.vatRate ? 'Total excl. VAT' : 'Subtotal'}</td><td>${money(c.net)}</td></tr>`);
+    if (c.vatRate) totals.push(`<tr><td>VAT (${fmtPct(c.vatRate)})</td><td>${money(c.vat)}</td></tr>`);
+    totals.push(`<tr class="grand"><td>${c.vatRate ? 'Total incl. VAT' : 'Total'}</td><td>${money(c.total)}</td></tr>`);
+
+    const footerBits = [co.name, co.vatNumber && ('VAT ' + co.vatNumber)].map(trim).filter(Boolean).map(esc).join('  ·  ');
+
+    quoteEl.innerHTML = `
+      <div class="q-top">
+        <div class="q-from">
+          ${co.logo ? `<img class="q-logo" src="${esc(co.logo)}" alt="">` : ''}
+          <div class="q-name">${esc(trim(co.name)) || ph('Your company name – fill in under ⚙︎ My company details')}</div>
+          ${trim(co.address) ? `<div class="addr">${esc(trim(co.address))}</div>` : ''}
+          ${contactBits ? `<div>${contactBits}</div>` : ''}
+          ${trim(co.vatNumber) ? `<div>VAT no. ${esc(trim(co.vatNumber))}</div>` : ''}
+        </div>
+        <div class="q-title">
+          <h1>QUOTE</h1>
+          <table class="q-meta">
+            <tr><td>Quote no.</td><td><strong>${esc(trim(draft.number))}</strong></td></tr>
+            <tr><td>Date</td><td>${fmtDate(date)}</td></tr>
+            ${validUntil ? `<tr><td>Valid until</td><td>${fmtDate(validUntil)}</td></tr>` : ''}
+            ${trim(draft.client.ref) ? `<tr><td>Your ref.</td><td>${esc(trim(draft.client.ref))}</td></tr>` : ''}
+          </table>
+        </div>
+      </div>
+
+      <div class="q-client">
+        <div>
+          <div class="q-label">Prepared for</div>
+          <div class="cname">${esc(trim(draft.client.name)) || ph('Client name')}</div>
+          ${trim(draft.client.contact) ? `<div>Attn. ${esc(trim(draft.client.contact))}</div>` : ''}
+          <div class="addr">${esc(trim(draft.client.address))}</div>
+        </div>
+      </div>
+
+      ${trim(draft.subject) ? `<div class="q-subject"><strong>Re:</strong> ${esc(trim(draft.subject))}</div>` : ''}
+
+      <table class="q-items">
+        <thead><tr><th>Description</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+        <tbody>${rows || `<tr class="q-empty"><td colspan="4">No line items yet</td></tr>`}</tbody>
+      </table>
+
+      <table class="q-totals">${totals.join('')}</table>
+
+      ${trim(draft.notes) ? `<div class="q-notes"><div class="q-label">Notes</div>${esc(trim(draft.notes))}</div>` : ''}
+      ${trim(settings.terms) ? `<div class="q-notes"><div class="q-label">Terms</div>${esc(trim(settings.terms))}</div>` : ''}
+      ${trim(co.bank) ? `<div class="q-notes"><div class="q-label">Payment details</div>${esc(trim(co.bank))}</div>` : ''}
+
+      ${footerBits ? `<div class="q-footer">${footerBits}</div>` : ''}
+    `;
+
+    $('#miniTotal').textContent = money(c.total);
+    // Browsers use the page title as the default PDF file name
+    document.title = ['Quote', trim(draft.number), trim(draft.client.name)].filter(Boolean).join(' ');
+  }
+
+  function changed() { renderPreview(); save(); }
+
+  // ---------- Toolbar ----------
+  $('#btnPrint').addEventListener('click', () => window.print());
+
+  $('#btnNew').addEventListener('click', () => {
+    const hasContent = trim(draft.client.name) || draft.items.some(it => num(it.hours));
+    if (hasContent && !confirm('Start a new quote? The current quote will be cleared (save it as a PDF first if you need it). Your company details and rates are kept.')) return;
+    // If the number was edited by hand (e.g. Q-2026-014), continue from there
+    const m = /(\d+)\s*$/.exec(draft.number || '');
+    if (m) {
+      const used = parseInt(m[1], 10);
+      if (used < 100000) settings.nextNumber = Math.max(settings.nextNumber, used + 1);
+    }
+    draft = newDraft();
+    fillBoundInputs();
+    renderItems();
+    changed();
+    const firstField = $('[data-d="client.name"]');
+    if (firstField) firstField.focus();
+  });
+
+  // ---------- Backup / restore ----------
+  $('#btnExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'quote-maker', version: 1, settings, draft }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `quote-maker-backup-${todayISO()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  const importFile = $('#importFile');
+  $('#btnImport').addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', () => {
+    const file = importFile.files[0];
+    importFile.value = '';
+    if (!file) return;
+    file.text().then(text => {
+      const data = JSON.parse(text);
+      if (!data || data.app !== 'quote-maker' || !data.settings) throw new Error('not a backup');
+      if (!confirm('Replace your current company details and rates with the ones from this backup?')) return;
+      settings = normaliseSettings(data.settings);
+      init();
+      save();
+      setStatus('✓ Backup restored');
+    }).catch(() => alert('That file is not a Quote maker backup.'));
+  });
+
+  // ---------- Start ----------
+  function init() {
+    applyAccent();
+    fillBoundInputs();
+    renderLogoThumb();
+    renderRates();
+    renderQuick();
+    renderItems();
+    renderPreview();
+    // Open the settings panel on first use so details can be filled in
+    $('#setupBox').open = !trim(settings.company.name);
+  }
+  init();
+  save();
+})();
+</script>
+</body>
+</html>

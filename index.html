@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tradecraft: an AI skill that works the way a named expert works</title>
+<meta name="description" content="tradecraft is a skill for Claude Code. From a named person's public work, it builds a skill that does one real job the way that person does it, then tests it and labels the result honestly.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gloriamu0001.github.io/tradecraft/">
+<meta property="og:title" content="tradecraft: an AI skill that works the way a named expert works">
+<meta property="og:description" content="From a named person's public work, tradecraft builds a skill that does one real job their way. Every skill is tested against plain AI and labelled honestly.">
+<meta property="og:image" content="https://gloriamu0001.github.io/tradecraft/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="tradecraft. Build an AI skill that does one job the way a named expert does it. Example: way-of-simon-willison, labelled tested.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tradecraft: an AI skill that works the way a named expert works">
+<meta name="twitter:description" content="From a named person's public work, tradecraft builds a skill that does one real job their way. Every skill is tested against plain AI and labelled honestly.">
+<meta name="twitter:image" content="https://gloriamu0001.github.io/tradecraft/social-preview.png">
+<meta name="twitter:image:alt" content="tradecraft. Build an AI skill that does one job the way a named expert does it. Example: way-of-simon-willison, labelled tested.">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  :root {
+    --mat: #1E5141;
+    --mat-deep: #143A2E;
+    --chalk: #EEF1E8;
+    --ochre: #E0B341;
+    --paper: #F2F5F0;
+    --sheet: #FFFFFF;
+    --ink: #17241E;
+    --ink-soft: #46564E;
+    --rule: #D3DBD5;
+    --plain: #8E9A93;
+    --display: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+    --sans: "Avenir Next", Avenir, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --grid:
+      linear-gradient(rgba(238,241,232,.08) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, rgba(238,241,232,.08) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(rgba(238,241,232,.035) 1px, transparent 1px) 0 0 / 16px 16px,
+      linear-gradient(90deg, rgba(238,241,232,.035) 1px, transparent 1px) 0 0 / 16px 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--mat); outline-offset: 3px; border-radius: 2px; }
+  .mat :focus-visible, .cmd :focus-visible, footer :focus-visible { outline-color: var(--ochre); }
+  .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .wrap { max-width: 70rem; margin: 0 auto; padding: 0 1.5rem; }
+  .measure { max-width: 40rem; }
+  code { font-family: var(--mono); font-size: .9em; }
+  p { margin: 0 0 1rem; }
+  h2 { font: 700 clamp(2.1rem, 4.6vw, 3.1rem)/1.05 var(--display); margin: 0 0 1rem; letter-spacing: -.005em; text-wrap: balance; }
+  h3, h4 { font: 700 1.15rem/1.3 var(--sans); margin: 0 0 .45rem; }
+  section { padding: 5rem 0; }
+
+  /* Hero: the cutting mat, with a rule along its top edge */
+  .mat { background: var(--grid), var(--mat); color: var(--chalk); position: relative; overflow: hidden; }
+  .rule-edge { height: 26px; opacity: .55;
+    background:
+      repeating-linear-gradient(90deg, var(--chalk) 0 2px, transparent 2px 80px) 0 0 / 100% 24px no-repeat,
+      repeating-linear-gradient(90deg, var(--chalk) 0 1px, transparent 1px 40px) 0 0 / 100% 15px no-repeat,
+      repeating-linear-gradient(90deg, var(--chalk) 0 1px, transparent 1px 8px) 0 0 / 100% 8px no-repeat; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-top: 1.4rem; font-size: .98rem; }
+  .top strong { font: 700 1.3rem/1 var(--display); }
+  .top a { text-decoration: none; }
+  .top a:hover { text-decoration: underline; }
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; padding: 3.5rem 0 5.5rem; }
+  h1 { font: 800 clamp(4rem, 11vw, 8.6rem)/.88 var(--display); margin: 0; letter-spacing: -.02em; }
+  .lede { font: 600 clamp(1.35rem, 2.6vw, 1.85rem)/1.3 var(--sans); max-width: 32rem; margin: 1.6rem 0 1rem; }
+  .sub { color: #D3DDD6; max-width: 33rem; margin: 0 0 2rem; }
+  .sub code { color: var(--chalk); }
+  .actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .btn { display: inline-block; padding: .8rem 1.35rem; border-radius: 6px; font-weight: 600; text-decoration: none; }
+  .btn-ochre { background: var(--ochre); color: var(--mat-deep); }
+  .btn-ochre:hover { background: #EBC360; }
+  .btn-line { border: 2px solid rgba(238,241,232,.7); color: var(--chalk); }
+  .btn-line:hover { background: rgba(238,241,232,.1); }
+
+  /* The maker's tag: the one bold object on the page */
+  .hang { position: relative; padding-top: 5rem; }
+  .string { position: absolute; left: 1.575rem; bottom: 50%; width: 3.2rem; height: calc(50% + 4.2rem); overflow: visible; z-index: 1; }
+  .pin { position: absolute; left: calc(1.575rem + 3.2rem - 8px); top: -4.2rem; margin-top: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--ochre); box-shadow: inset 0 0 0 5px var(--ochre), inset 0 0 0 16px var(--mat-deep); z-index: 2; }
+  .tag-wrap { position: relative; filter: drop-shadow(0 18px 22px rgba(10,30,22,.45)); transform: rotate(-3deg); transform-origin: 2rem 50%; transition: transform .25s ease; }
+  .hang a:hover .tag-wrap, .hang a:focus-visible .tag-wrap { transform: rotate(-1deg); }
+  .hang a { display: block; text-decoration: none; color: var(--ink); }
+  .tag { position: relative; background: var(--chalk); padding: 1.6rem 1.7rem 1.7rem 3.6rem;
+    clip-path: polygon(2.4rem 0, 100% 0, 100% 100%, 2.4rem 100%, 0 calc(100% - 2.4rem), 0 2.4rem); }
+  .tag::before { content: ""; position: absolute; left: 1.05rem; top: 50%; width: 1.05rem; height: 1.05rem; margin-top: -.525rem; border-radius: 50%; background: var(--mat); box-shadow: inset 0 0 0 3px #C9D1C7; }
+  .tag-kicker { display: block; color: var(--ink-soft); font-size: .92rem; }
+  .tag-name { display: block; font: 700 clamp(1.15rem, 2.2vw, 1.45rem)/1.25 var(--mono); margin: .3rem 0 .7rem; overflow-wrap: anywhere; }
+  .tag-job { display: block; font-size: 1rem; line-height: 1.5; max-width: 22rem; }
+  .stamp { display: inline-block; margin-top: 1.1rem; font: 700 1.35rem/1 var(--display); color: var(--mat); border: 3px solid var(--mat); border-radius: 6px; padding: .35rem .7rem .3rem; transform: rotate(-4deg); }
+
+  /* Small status tags */
+  .labels { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0 0; padding: 0; list-style: none; }
+  .label { position: relative; font-weight: 600; font-size: .95rem; padding: .4rem .85rem .4rem 1.75rem;
+    clip-path: polygon(.8rem 0, 100% 0, 100% 100%, .8rem 100%, 0 calc(100% - .8rem), 0 .8rem); }
+  .label::before { content: ""; position: absolute; left: .62rem; top: 50%; width: .45rem; height: .45rem; margin-top: -.225rem; border-radius: 50%; background: var(--paper); }
+  .l-tested { background: var(--mat); color: var(--chalk); }
+  .l-caveat { background: var(--ochre); color: var(--ink); }
+  .l-unproven { background: #D7DED9; color: var(--ink); }
+
+  /* How it works: steps marked off along a rule */
+  .how { display: grid; grid-template-columns: .8fr 1.2fr; gap: 3.5rem; }
+  .how-intro { align-self: start; position: sticky; top: 2rem; }
+  .steps { list-style: none; margin: 0; padding: 0 0 0 4.75rem; position: relative; counter-reset: step; }
+  .steps::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3rem; border-radius: 6px;
+    background:
+      repeating-linear-gradient(180deg, rgba(23,36,30,.55) 0 1px, transparent 1px 12px) right 0 top 0 / 9px 100% no-repeat,
+      repeating-linear-gradient(180deg, rgba(23,36,30,.7) 0 2px, transparent 2px 60px) right 0 top 0 / 16px 100% no-repeat,
+      var(--ochre); }
+  .steps > li { position: relative; counter-increment: step; padding: .25rem 0 2.2rem; }
+  .steps > li:last-child { padding-bottom: .6rem; }
+  .steps > li::before { content: counter(step); position: absolute; left: -4.75rem; top: .05rem; width: 2.1rem; text-align: center; font: 800 1.75rem/1 var(--display); color: var(--ink); }
+  .steps p { margin: 0; }
+  .tests { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .55rem; }
+  .tests li { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: .6rem .9rem; }
+  .tests strong { display: block; }
+
+  /* What you get */
+  .get { background: var(--sheet); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+  .plain { padding-left: 1.2rem; margin: 0; }
+  .plain li { margin-bottom: .55rem; }
+  .modes { margin: 0; display: grid; gap: 1.1rem; }
+  .modes div { border-left: 4px solid var(--ochre); padding-left: 1rem; }
+  .modes dt { font-weight: 700; }
+  .modes dd { margin: .1rem 0 0; color: var(--ink-soft); }
+
+  /* Example: the showcase */
+  .job { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 2rem; align-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 1.6rem 1.8rem; margin: 2rem 0 1.25rem; }
+  .job p { margin: 0; }
+  .job .name { font: 700 1.15rem/1.3 var(--mono); margin-bottom: .5rem; }
+  .verdict { background: var(--sheet); border: 1px solid var(--rule); border-left: 6px solid var(--mat); border-radius: 0 8px 8px 0; padding: 1.3rem 1.6rem 1.4rem; margin: 0 0 4rem; }
+  .verdict h3 { margin-bottom: .8rem; }
+  .verdict ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem 1.5rem; }
+  .verdict li { position: relative; padding-left: 2.1rem; }
+  .verdict li::before { content: "\2713"; position: absolute; left: 0; top: .05rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--mat); color: var(--chalk); font: 700 .9rem/1.5rem var(--sans); text-align: center; }
+  .verdict strong { display: block; }
+  .h-big { font: 700 clamp(1.7rem, 3.4vw, 2.3rem)/1.1 var(--display); margin: 0 0 .8rem; }
+  .note-defaults { color: var(--ink-soft); border-left: 4px solid var(--ochre); padding-left: .9rem; }
+
+  .tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; margin: 2rem 0 0; padding: 0; border-bottom: 2px solid var(--mat); }
+  .tabs button { font: 600 1rem/1.3 var(--sans); color: var(--ink); background: #E3E9E5; border: 2px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; padding: .7rem 1.1rem; cursor: pointer; }
+  .tabs button:hover { background: #D7DFDA; }
+  .tabs button[aria-selected="true"] { background: var(--mat); color: var(--chalk); margin-bottom: -2px; padding-bottom: calc(.7rem + 2px); }
+  .tabs button .n { display: block; font-size: .8rem; font-weight: 600; opacity: .8; }
+  .panel { padding-top: 1.5rem; }
+  .request { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.3rem; margin: 0 0 1.5rem; max-width: 52rem; }
+  .request b { display: block; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: .2rem; }
+  .request p { margin: 0; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .cols.two-up { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .col { display: flex; flex-direction: column; min-width: 0; }
+  .col-head { background: #E3E9E5; border-radius: 8px 8px 0 0; padding: .8rem 1.1rem; }
+  .col-head h4 { margin: 0; }
+  .col-head p { margin: 0; font-size: .9rem; color: var(--ink-soft); }
+  .col.us .col-head { background: var(--mat); color: var(--chalk); }
+  .col.us .col-head p { color: #D3DDD6; }
+  .out { background: var(--sheet); border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 8px 8px; padding: 1rem 1.2rem; max-height: 34rem; overflow-y: auto; font-size: .95rem; line-height: 1.55; }
+  .col.us .out { border: 2px solid var(--mat); border-top: 0; }
+  .out h5, .out h6 { font: 700 1rem/1.3 var(--sans); margin: 1.2rem 0 .4rem; }
+  .out h5 { font-size: 1.08rem; }
+  .out > :first-child { margin-top: 0; }
+  .out ul, .out ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+  .out li { margin-bottom: .35rem; }
+  .out blockquote { margin: 0 0 1rem; padding: .6rem .9rem; background: var(--paper); border-left: 4px solid var(--rule); }
+  .out blockquote p:last-child { margin-bottom: 0; }
+  .out hr { border: 0; border-top: 1px solid var(--rule); margin: 1.2rem 0; }
+  .out code { background: var(--paper); padding: .05rem .25rem; border-radius: 3px; overflow-wrap: anywhere; }
+  .open-tool { display: inline-block; margin-top: .8rem; font-weight: 600; }
+
+  /* Install */
+  .install-steps { padding-left: 1.3rem; margin: 1.5rem 0 0; max-width: 44rem; }
+  .install-steps li { margin-bottom: 1.3rem; padding-left: .3rem; }
+  .cmd { display: flex; align-items: stretch; margin-top: .5rem; background: var(--mat-deep); border-radius: 6px; overflow: hidden; }
+  .cmd pre { margin: 0; flex: 1; color: var(--chalk); padding: .9rem 1rem; font: .95rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd button { border: 0; border-left: 1px solid rgba(238,241,232,.2); background: transparent; color: var(--ochre); font: 600 .92rem var(--sans); padding: 0 1rem; cursor: pointer; }
+  .cmd button:hover { background: rgba(238,241,232,.08); }
+
+  footer { background: var(--grid), var(--mat-deep); color: #D3DDD6; padding: 2.8rem 0; font-size: .97rem; }
+  footer a { color: var(--chalk); }
+  footer strong { color: var(--chalk); font: 700 1.3rem/1 var(--display); display: block; margin-bottom: .8rem; }
+
+  @media (max-width: 56rem) {
+    .hero, .how, .two, .cols, .cols.two-up, .verdict ul { grid-template-columns: 1fr; }
+    .out { max-height: 28rem; }
+    .hero { gap: 1.5rem; padding-top: 2.5rem; }
+    .how { gap: 2rem; }
+    .how-intro { position: static; }
+    .hang { max-width: 30rem; }
+  }
+  @media (max-width: 34rem) {
+    section { padding: 3.5rem 0; }
+    h1 { font-size: 19vw; }
+    .job { grid-template-columns: 1fr; padding: 1.3rem; }
+    .tabs button { flex: 1 1 100%; border-radius: 6px; border-bottom: 0; margin-bottom: 0; text-align: left; }
+    .tabs { border-bottom: 0; }
+    .tabs button[aria-selected="true"] { margin-bottom: 0; padding-bottom: .7rem; }
+    .tag { padding: 1.3rem 1.2rem 1.4rem 3.2rem; }
+    .steps { padding-left: 3.9rem; }
+    .steps::before { width: 2.5rem; }
+    .steps > li::before { left: -3.9rem; width: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="mat">
+  <div class="rule-edge" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav class="top" aria-label="Site">
+      <strong>tradecraft</strong>
+      <a href="https://github.com/gloriamu0001/tradecraft">View on GitHub</a>
+    </nav>
+    <div class="hero">
+      <div>
+        <h1>tradecraft</h1>
+        <p class="lede">Build an AI skill that does one job the way a named expert does it.</p>
+        <p class="sub">tradecraft is a skill for Claude Code. It studies a person's public work and builds a new skill from it, named <code>way-of-&lt;expert&gt;</code>. Then it tests that skill and tells you honestly how well it did.</p>
+        <div class="actions">
+          <a class="btn btn-ochre" href="#install">Install in Claude Code</a>
+          <a class="btn btn-line" href="#example">See an example</a>
+        </div>
+      </div>
+      <div class="hang">
+        <a href="#example">
+          <div class="tag-wrap">
+            <div class="tag">
+              <span class="tag-kicker">Built by tradecraft</span>
+              <code class="tag-name">way-of-simon-willison</code>
+              <span class="tag-job">Builds a small one-page web tool for one repeated work task, by prompting an AI model.</span>
+              <span class="stamp">Tested</span>
+            </div>
+            <svg class="string" viewBox="0 0 32 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 C 2 60, 20 30, 32 0" fill="none" stroke="#B8975A" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+            <span class="pin" aria-hidden="true"></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="how">
+    <div class="wrap how">
+      <div class="how-intro">
+        <h2>How a build works</h2>
+        <p>You name the person and answer up to three questions. tradecraft does the rest.</p>
+        <p>The aim is a skill that adds something. So it keeps only what the expert does differently from plain AI, which means the same AI with no skill loaded.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Name an expert</h3>
+          <p>Pick a person whose work is public. Name the job you want done their way, or let tradecraft suggest one from their work.</p>
+        </li>
+        <li>
+          <h3>It studies what they do</h3>
+          <p>It collects the person's public work. What they visibly do counts for more than what they say about how they work.</p>
+        </li>
+        <li>
+          <h3>It keeps only the difference</h3>
+          <p>It checks what plain AI already does. Anything the expert does the same way is left out.</p>
+        </li>
+        <li>
+          <h3>It writes the skill</h3>
+          <p>A short profile of how the person works, and a step-by-step guide to the job. Every statement about the expert must trace to evidence.</p>
+        </li>
+        <li>
+          <h3>Fresh AI agents test it</h3>
+          <p>Every built skill gets three tests:</p>
+          <ul class="tests">
+            <li><strong>True to the evidence<span class="sr">.</span></strong>Is every statement about the expert in the evidence?</li>
+            <li><strong>Closer to the expert<span class="sr">.</span></strong>Is the skill's work closer to the expert's real work than plain AI's work?</li>
+            <li><strong>Usable<span class="sr">.</span></strong>Is the finished piece usable?</li>
+          </ul>
+        </li>
+        <li>
+          <h3>It labels the job honestly</h3>
+          <p>Each job gets one of three labels:</p>
+          <ul class="labels">
+            <li class="label l-tested">Tested</li>
+            <li class="label l-caveat">Usable, with named caveats</li>
+            <li class="label l-unproven">Not proven</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap two">
+      <div>
+        <h2>What you get</h2>
+        <p>A skill named <code>way-of-&lt;expert&gt;</code>, such as <code>way-of-simon-willison</code>. It does one real job the way that person does it. It holds:</p>
+        <ul class="plain">
+          <li>a short profile of how the person works</li>
+          <li>a step-by-step guide to the job</li>
+          <li>its test results, and the job's label</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Three ways to use it</h2>
+        <dl class="modes">
+          <div><dt>It does the job for you</dt><dd>Ask for the finished piece.</dd></div>
+          <div><dt>It does the job with you</dt><dd>Work through the steps together.</dd></div>
+          <div><dt>It advises</dt><dd>Do the work yourself and ask it questions as you go.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="example">
+    <div class="wrap">
+      <div class="measure">
+        <h2>Example: the way of Simon Willison</h2>
+        <p>tradecraft is the skill you install. It builds new skills. <code>way-of-simon-willison</code> is one skill that tradecraft built, from Simon Willison's public work. It comes with tradecraft, so you can try one before you build your own.</p>
+        <p>Simon Willison did not make, review or endorse this skill. The same holds for any skill you build about a real person.</p>
+      </div>
+
+      <div class="job">
+        <div>
+          <p class="name">way-of-simon-willison</p>
+          <p><strong>The job:</strong> build a small one-page web tool for one repeated work task, by prompting an AI model. The skill hands over the tool and the prompt that built it.</p>
+        </div>
+        <ul class="labels" aria-label="Label"><li class="label l-tested">Tested</li></ul>
+      </div>
+
+      <div class="verdict">
+        <h3>It passed all three tests</h3>
+        <ul>
+          <li><strong>True to the evidence<span class="sr">: passed.</span></strong>Is every statement about him in the evidence?</li>
+          <li><strong>Closer to his real work<span class="sr">: passed.</span></strong>Is its work closer to his real work than plain Claude's?</li>
+          <li><strong>Usable<span class="sr">: passed.</span></strong>Is the finished piece usable?</li>
+        </ul>
+      </div>
+
+      <div class="measure">
+        <h3 class="h-big" id="three-ways">The same request, three ways</h3>
+        <p>tradecraft's skill gives advice that follows how Simon Willison actually works. It keeps the build prompt to a few plain sentences and gives the AI no role. It decides first whether the tool needs AI at all. It lets the page update as you paste, instead of adding a button. Another expert skill repeats his best-known public ideas. Claude with no skill gives generic advice.</p>
+        <p class="note-defaults">A skill that follows an expert also follows their defaults, such as Simon Willison's plain page style. Ask it to change anything that doesn't suit you.</p>
+        <p>All three ran on Claude Opus. Each answer below is shown in full, word for word. Scroll inside a box to read all of it.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-labelledby="three-ways">
+        <button type="button" role="tab" id="tab-r0" aria-controls="panel-r0" aria-selected="true"><span class="n">Request 1</span>General tips for building with AI</button>
+        <button type="button" role="tab" id="tab-r1" aria-controls="panel-r1" aria-selected="false" tabindex="-1"><span class="n">Request 2</span>How to build a one-page tool</button>
+        <button type="button" role="tab" id="tab-r2" aria-controls="panel-r2" aria-selected="false" tabindex="-1"><span class="n">Request 3</span>Build a quote tool</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-r0" aria-labelledby="tab-r0">
+        <div class="request"><b>The request</b><p>I'm not a programmer, but I want to build small things with AI for my own work (I write online and do consulting). What are your most useful tips for building things with AI?</p></div>
+        <div class="cols">
+          <div class="col us">
+            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-simon-willison</p></div>
+            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from tradecraft's skill"><!--md:r0-tradecraft-->
+<p>Here's what I'd tell anyone who isn't a programmer and wants small, useful tools for their own work.</p>
+<p><strong>1. Pick one chore you repeat, and keep the tool to that.</strong> The best first tools are tiny: you paste something in and get something back that's ready to use. For writing and consulting, that could be rough meeting notes turned into a follow-up email draft, a draft checked against your style rules, or tracked hours turned into an invoice table. Those are my own examples, not a list you have to follow. If a tool tries to do three jobs, it usually does none of them well.</p>
+<p><strong>2. Ask for a one-page web tool.</strong> Ask the AI for "one HTML file I can download." It's a single file that opens in your browser with nothing to install, and it keeps working when the chat app is down. Save it on your own computer rather than relying on the copy inside the chat.</p>
+<p><strong>3. Ask the way you'd say it out loud.</strong> Use a few sentences: what you paste in, what the page shows, and the exact label of each button. Here's an example I wrote:</p>
+<blockquote><p>Build a tool where I paste in my rough meeting notes and it shows them as a tidy bullet list below, with a "Copy" button whose label changes to "Copied". No React, one HTML file I can download.</p></blockquote>
+<p>You don't need a long spec, numbered rules, or "You are an expert…" at the start.</p>
+<p><strong>4. Paste a real example.</strong> Include one real sample of your input, with private names changed. It works better than any description you could write.</p>
+<p><strong>5. If you're not sure it can be done, ask before it builds.</strong> "Is this feasible? What are the options? Don't write code yet." Then pick one and say "build it."</p>
+<p><strong>6. Try it on your real example before you trust it.</strong> It isn't working until you've run it.</p>
+<p><strong>7. Fix one thing at a time.</strong> Send short follow-ups, one change each. When something breaks, paste the exact error message or the wrong output. Don't describe it. If two fixes fail, stop patching. Ask it to explain how the code works now, ask for a fresh rewrite, or paste the whole file into a different AI.</p>
+<p><strong>8. Cut what you didn't ask for.</strong> AI tends to add settings panels and extra features. Ask it to remove them. Simpler tools break less.</p>
+<p><strong>9. Use AI inside the tool only when the task needs judgement.</strong> Reformatting, counting and extracting work better with plain rules and no AI. For summarising or rewording, the easiest option is a page that combines your text with a ready-made prompt. You click Copy and paste the result into ChatGPT or Claude, so you don't need an API key (a paid account with an AI provider that lets a tool use the AI directly). Keep that prompt visible and editable on the page. To improve it, paste one bad result and say what was wrong with it.</p>
+<p><strong>10. Keep your prompts.</strong> Save the prompt and follow-ups that built each tool next to the file. To change a tool later, give the AI the file plus your change in a sentence or two.</p>
+<p><strong>11. Know where "good enough" stops.</strong> For low-stakes tools that only you use, "it visibly works" is fine. If clients will rely on it, or money or confidential client material goes through it, have someone who reads code look at it. Also check whether your client agreements allow pasting their material into an AI at all.</p>
+<p>If you tell me one chore you repeat, with a real example, I'll build the tool and give you the prompts that made it.</p>
+<p>Ask me why, and I'll show what Simon Willison's work shows behind any point.</p>
+<!--/md--></div>
+          </div>
+          <div class="col">
+            <div class="col-head"><h4>Another expert skill</h4><p>A different skill based on Simon Willison</p></div>
+            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from another expert skill"><!--md:r0-other-->
+<p><em>This is a perspective distilled from Simon Willison's public words and actions. It isn't the man himself.</em></p>
+<p>Here's what I'd tell someone in your position, roughly in order of how much it matters.</p>
+<p><strong>1. Start with tiny, single-page tools that only affect you.</strong> Most of what I build with AI is small throwaway utilities. I built about 110 of them in 2025, and plenty are a single HTML page that runs in the browser. Examples would be a word counter that flags your filler phrases, a tool that turns a client call transcript into a tidy summary template, or a headline length checker. If it breaks, nobody gets hurt. My rule is "For low stakes projects and prototypes why not just let it rip?" From memory: ask for "a single HTML file, no build step, no server." That keeps things simple enough that you never have to install anything.</p>
+<p><strong>2. Build the thing you think isn't worth building.</strong> Code is so cheap now that the old maths is wrong. Whenever your instinct says "don't build that, it's not worth the time," send the prompt anyway. The worst case is five minutes lost.</p>
+<p><strong>3. Judge the output, not the code.</strong> You can't read the code, and that's fine. You can check whether it works. Run it on real inputs and compare the result with what you'd get by hand. Ask the AI to show you it working with a few examples. I want proof, not prose. Also, these tools multiply what you already know. You're an expert in writing and consulting, so build tools whose output you can judge in those areas.</p>
+<p>Even experts get caught out. In 2024 I filed a bug report against GitHub, and it turned out Claude had written the wrong code in my own tests. Python and SQLite are my bread and butter. I said at the time: "I should know better than most people that you have to check everything these things do, and it had caught me out."</p>
+<p><strong>4. Draw a hard line at other people's data.</strong> Client information, payments, logins and anything shared with other people is where you stop vibe coding. Either learn enough to answer for it or hire someone. I said it in 2026: "I can plumb my house if I watch enough YouTube videos on plumbing. I would rather hire a plumber."</p>
+<p><strong>5. Watch out for the lethal trifecta.</strong> Sooner or later you'll be tempted to connect an AI assistant to your email or client files. Danger comes when one system has three things at once:</p>
+<ul><li><strong>Private data</strong>: your inbox, your files.</li><li><strong>Untrusted content</strong>: emails or web pages from strangers.</li><li><strong>A way to send data out</strong>: replying, posting, fetching links.</li></ul>
+<p>A stranger can hide instructions in an email, and the AI may follow them. No filter reliably stops that, and in security 95% is a failing grade. If you set something like this up, take away one of the three.</p>
+<p><strong>6. Don't let it speak for you.</strong> You write online, so this one is yours. My policy is that if text expresses opinions or uses "I," then I wrote it. AI can tidy up, summarise or draft documentation. It shouldn't invent your opinions or your reasons. Passing on unreviewed AI output to readers or clients is rude, and your credibility is the asset you can't rebuild cheaply.</p>
+<p><strong>7. Write down what worked.</strong> Every time a prompt produces something useful, save it, ideally in a short public post. My write-ups of things I've learned mostly take under 10 minutes. After a year you'll have your own library of recipes that you, your readers and future AI tools can reuse. As a writer, you'll also find these posts make good content.</p>
+<p><strong>A caveat about me:</strong> I've been programming for over 25 years, and my prompts lean on that heavily. I can often tell from the feel of something that it's wrong before I could tell you why. You won't have that instinct yet, so be more suspicious than I am. Some critics argue my "expertise amplifies" framing blames users for the tools' failures. They have a point. If something keeps going wrong, it may be the tool and not you.</p>
+<!--/md--></div>
+          </div>
+          <div class="col">
+            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
+            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from Claude with no skill"><!--md:r0-plain-->
+<p>Here's what tends to matter most for non-programmers building tools for their own work:</p>
+<h5>Start with the right kind of project</h5>
+<ul><li><strong>Automate something you already do by hand.</strong> The best first projects come from your own annoyances: reformatting drafts, turning client notes into a summary template, tracking invoices, pulling quotes from transcripts. You already know what "correct" looks like, so you can tell when the AI gets it wrong.</li><li><strong>Start embarrassingly small.</strong> "A page where I paste a transcript and get the 5 best pull quotes" beats "a full client portal." Get one small thing working, then add to it.</li><li><strong>Prefer things that run on your own computer or in one web page.</strong> A single HTML file you open in your browser, or a small script, has no servers, logins, or monthly bills. Things that handle client data online, take payments, or need user accounts are where non-programmers get into trouble. Put those off until later, or get help with them.</li></ul>
+<h5>Describe what you want like a client brief</h5>
+<p>You already write briefs for a living, and the same skill applies here:</p>
+<ul><li><strong>Say what goes in and what comes out.</strong> For example: "I'll paste a messy Zoom transcript. I want a table with columns for speaker, topic, and any action items with dates."</li><li><strong>Give a real example.</strong> Paste an actual sample input (with private details removed) and show what a good result would look like. This helps more than anything else.</li><li><strong>Say who it's for and how you'll use it.</strong> "Just me, on my Mac, a few times a week" leads to a much simpler build than "my clients will use this."</li><li><strong>Ask the AI to ask <em>you</em> questions first.</strong> "Before building anything, ask me whatever you need to know." This catches misunderstandings early.</li></ul>
+<h5>Work in small loops</h5>
+<ul><li><strong>Build one step at a time, and test after each.</strong> Don't ask for ten features at once. Add one, try it, then move on.</li><li><strong>When something breaks, paste the exact error message</strong> or describe exactly what happened ("I clicked Save and nothing happened"). "It doesn't work" gives the AI nothing to go on.</li><li><strong>If it keeps going in circles, start a fresh conversation.</strong> Write a short summary of what works and what doesn't, and begin again. Long, tangled conversations make the AI worse.</li><li><strong>Keep copies of working versions.</strong> Before a big change, save a copy (<code>tool-v3-working.html</code>). Then you can always go back.</li></ul>
+<h5>Stay in control</h5>
+<ul><li><strong>Ask it to explain in plain English.</strong> "What does this do, step by step? What could go wrong?" You don't have to understand the code, but you should understand what it does.</li><li><strong>Be careful with anything that deletes, sends, or publishes.</strong> Test on copies of your files. Have it show you a preview before it emails anyone or overwrites anything.</li><li><strong>Watch your private data.</strong> Don't paste client confidential info, passwords, or API keys into tools carelessly, and don't let a tool you built upload client data anywhere unless you understand where it goes.</li><li><strong>Check the output, especially facts.</strong> For writing work, AI can confidently invent quotes, stats, and sources. Use it for structure and drafting, and verify anything factual yourself.</li></ul>
+<h5>Ideas that suit your work</h5>
+<ul><li>A <strong>"voice checker"</strong>: paste a draft and get it flagged against your own style rules (banned words, sentence length, your usual tone).</li><li>A <strong>transcript-to-deliverable tool</strong>: client call notes become a formatted summary and next steps in your template.</li><li>A <strong>content repurposer</strong>: one long post becomes a newsletter blurb, social posts, and an outline, all in your format.</li><li>A <strong>simple tracker</strong>: one page for clients, invoices, or article pitches that saves to a file on your computer.</li><li>A <strong>proposal generator</strong>: fill in a few fields and get a draft proposal built from your past best ones.</li></ul>
+<h5>The mindset that helps most</h5>
+<p>Think of the AI as a fast, eager contractor who never gets tired but sometimes misunderstands you. Your job is to be a clear client: say what you want, check the work, and give specific feedback. You don't need to learn to program, but over time you'll pick up enough vocabulary to steer better, and that comes naturally from doing it.</p>
+<p>If you'd like, tell me one repetitive task from your writing or consulting work and I can help you build a first version right here.</p>
+<!--/md--></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-r1" aria-labelledby="tab-r1">
+        <div class="request"><b>The request</b><p>How should I go about building a small one-page web tool, with AI's help, for a task I repeat every week? I don't have a specific task picked yet; I want to understand the process. Walk me through it step by step.</p></div>
+        <div class="cols">
+          <div class="col us">
+            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-simon-willison</p></div>
+            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from tradecraft's skill"><!--md:r1-tradecraft-->
+<p>Here's the process from start to finish. You don't need a task picked yet. Step 1 helps you choose one.</p>
+<h5>1. Pick one narrow chore</h5>
+<p>Choose a weekly task where you copy something, tidy or change it, and paste it somewhere else. Then describe it in one sentence: <strong>what I put in, what the page shows, and where the result goes next.</strong> Keep it to that one job. If you want a second job done too, make it a second tool later.</p>
+<h5>2. Get a real example</h5>
+<p>Copy a real sample of what you start with, and if you can, what you want to end up with. Change any private names. A real sample tells the AI more than a page of description would.</p>
+<h5>3. Decide whether it needs AI at all</h5>
+<ul><li><strong>The job follows rules</strong> (reformatting, pulling things out, counting, matching patterns): use plain code and no AI. This is usually the best choice, because it's free, fast and gives the same answer every time.</li><li><strong>The job needs judgement about wording</strong> (summarising, rewording) <strong>and you have an API key:</strong> the page can send your text straight to the AI provider using your key.</li><li><strong>It needs judgement but you have no key:</strong> the page combines a ready-made prompt with your input and gives you a copy button, so you can paste the whole thing into your usual chat app.</li></ul>
+<h5>4. Write the build prompt: a few plain sentences</h5>
+<p>Start with "Build a tool where I…". Say what you paste in, what appears, and the exact label of each button. Paste your sample underneath. For a chat app, add "no react, one HTML file I can download." Don't give the AI a role, a numbered list of requirements or instructions on how to write the code. Aim for under 100 words of your own. Here's an example I wrote:</p>
+<blockquote><p>Build a tool where I paste in a list of meeting notes and it shows just the action items, one per line, with the owner's name first. A "Copy" button copies them and changes to "Copied" for 1.5 seconds. No react, one HTML file I can download. Example input: …</p></blockquote>
+<p>If you're not sure the job is even possible in a browser, first ask "What are my options for this? Don't write any code yet." Then pick one and say "build."</p>
+<h5>5. Add a few standing style lines (optional)</h5>
+<p>Put these in the chat app's custom instructions:</p>
+<ul><li>one file</li><li>inputs use 16px text</li><li>Helvetica font</li><li>works on a phone</li></ul>
+<p>These are my suggested defaults, not requirements.</p>
+<h5>6. Live update or a button?</h5>
+<p>If the page works out the result itself, have it update as you paste, with no "Convert" button. Only use a button when each run calls an AI model or another online service.</p>
+<h5>7. Test it on your real sample</h5>
+<p>Don't assume it works. Paste in your example and compare the output with what you need, line by line.</p>
+<h5>8. Fix it with short follow-ups</h5>
+<p>Make one change per message, in a line or two. If something breaks, paste the error message or the wrong output itself. Ask the AI to remove buttons, options and text you won't use. If two attempts to fix the same problem fail, stop patching. Either ask the AI to explain how the code works now, or paste the whole file into a different AI model, or ask for a fresh rewrite.</p>
+<h5>9. If the tool uses AI while it runs</h5>
+<ul><li>Keep the prompt it sends short: start with the task, then say what the answer should contain and in what format.</li><li>Put that prompt in an editable box on the page, with a "Reset" link back to the original.</li><li>Improve it by describing one bad output at a time.</li><li>Keep any example in the prompt generic, or the AI may copy it into its answers.</li><li>Never put an API key in the page address.</li></ul>
+<h5>10. Save it, and save the prompts with it</h5>
+<p>Download the HTML file. Keep it on your computer or put it on simple hosting of your own, so it still works when the chat app is down. Save the build prompt and every follow-up, in order, next to the file. To change the tool later, give the AI the current file plus one line describing the change.</p>
+<h5>11. Decide how much to trust it</h5>
+<p>If only you use it and little is at stake, "it visibly works" is good enough. If colleagues will rely on it, or money or private data go through it, have someone who can read code review it. If the page displays HTML or Markdown that you paste in, ask the AI whether that content could run code on the page.</p>
+<p>Once you've picked a chore, send me a real example and I can write the build prompt or build the tool with you.</p>
+<p>Ask me why, and I'll show what Simon Willison's work shows behind any point.</p>
+<!--/md--></div>
+          </div>
+          <div class="col">
+            <div class="col-head"><h4>Another expert skill</h4><p>A different skill based on Simon Willison</p></div>
+            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from another expert skill"><!--md:r1-other-->
+<p>What follows is a perspective drawn from Simon Willison's public words and actions. It is not the man himself.</p>
+<p>This is my favourite kind of project. In 2025 I built 110 of these on tools.simonwillison.net, mostly with AI help. Almost every one links to the prompts and transcripts I used to build it. Most of the practical tips below come from memory of my own write-ups on building HTML tools, not from this material.</p>
+<h5>Step 0: Choose the format before the task</h5>
+<p>Make it one HTML file, with the HTML, CSS and JavaScript all inside it. No React, no build step, no server. You can open it from your desktop, email it to yourself or host it for free. Most importantly, a model can write the whole thing in one go and you can paste the whole thing back in to change it.</p>
+<h5>Step 1: Pick the chore, and capture a real example</h5>
+<p>Good first candidates are chores where you:</p>
+<ul><li>copy something from one place, reshape it and paste it somewhere else</li><li>start from text, a CSV, a spreadsheet you pasted, or a file</li><li>can check the result by looking at it</li></ul>
+<p>Bad first candidates are anything that logs into a service for you, handles other people's data, or sends things out.</p>
+<p>The next time you do the chore, save a <strong>real example input and the output you actually produced</strong>. That pair becomes your spec and your test. It's the most important step, and the one people skip.</p>
+<h5>Step 2: Write a specific prompt</h5>
+<p>Context is king, so tell it exactly what you want:</p>
+<blockquote><p>Build a single HTML file with inline CSS and JavaScript, no React, no build step. It should have a textarea where I paste [X], and it should produce [Y] with a "copy to clipboard" button. Here is a real input: … Here is the exact output I expect for it: …</p></blockquote>
+<h5>Step 3: Prototype somewhere the code runs</h5>
+<p>Use Claude Artifacts, ChatGPT Canvas or a coding agent. You want to see it working within minutes, not read code in a chat window.</p>
+<h5>Step 4: Test it yourself</h5>
+<p>The one thing you absolutely cannot outsource to the machine is testing that the code actually works. Paste in your real example and compare the output character by character. Then try the awkward cases: empty input, odd characters, that one week when the data looked different. Ask it to add a "load example" button so checking again takes one click. If there's real logic involved, like dates or totals, tell it "use red/green TDD" and have it write a few checks that run when the page loads.</p>
+<h5>Step 5: Iterate</h5>
+<p>Building it is a conversation. Ask for one change at a time. If a chat goes in circles, start a new one, paste in the current file and describe the next change. That works better than arguing for 20 turns.</p>
+<h5>Step 6: Add the touches that make it nice to use</h5>
+<ul><li>Paste in, copy out.</li><li>Remember settings in <code>localStorage</code>, or put them in the URL so you can bookmark a configured version.</li><li>Read files with a file input so your data never leaves your browser.</li><li>If you need a library, load it from a CDN.</li></ul>
+<h5>Step 7: Check the stakes</h5>
+<p>If the tool only shows output from what you paste in, it's low stakes, so let it rip. The picture changes if it starts calling an API with private data, fetching content from elsewhere, or sending results out. Having all three at once is what I call the lethal trifecta: private data, untrusted content, and external communication. Remove one of them. Never put an API key in a page you host publicly.</p>
+<h5>Step 8: Host it and keep the prompt</h5>
+<p>Opening the file locally is fine. GitHub Pages is free if you want a URL. Save the prompt or transcript next to the file. Future you will want it.</p>
+<h5>Step 9: Use it for real for a few weeks</h5>
+<p>I trust software that somebody has actually used. Run it on the real chore three or four times and fix the rough edges that show up. If colleagues want it, you're the one who answers for it. Handing over something you haven't checked is rude.</p>
+<h5>Step 10: Write it up and keep it</h5>
+<p>A few sentences is enough: what it does, the prompt, and what went wrong. My TILs mostly took under 10 minutes. These write-ups add up over time. When you build tool number two, paste tool number one into the prompt as a starting point, and you'll get there much faster.</p>
+<p>One caveat about my own advice: my prompts lean on 25+ years of coding experience, so I can spot nonsense in the code. If you can't read the code, your safety net is the real example from Step 1 and keeping the stakes low. For a weekly personal chore, that's enough.</p>
+<!--/md--></div>
+          </div>
+          <div class="col">
+            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
+            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from Claude with no skill"><!--md:r1-plain-->
+<h5>Building a small one-page tool with AI</h5>
+<p>The aim is <strong>one HTML file</strong> you can open in a browser. It has no server, no install step and no accounts. Most weekly chores fit that shape: you paste something in, the tool transforms it, and you copy the result out.</p>
+<h6>Step 1: Pick the task</h6>
+<p>Over the next week, notice what you do that is:</p>
+<ul><li><strong>Repetitive and rule-based.</strong> Examples: reformatting a spreadsheet export, writing a status email from notes, splitting a bill, cleaning up a list, turning a CSV into a summary.</li><li><strong>Text or data in, text or data out.</strong> These are the easiest to build.</li><li><strong>Annoying, but low-stakes.</strong> For a first tool, skip anything where a silent mistake would cost money or embarrass you.</li></ul>
+<p>A good test: if you could write the steps on an index card ("take column B, drop blank rows, total by name, format as a table"), the task is a good candidate.</p>
+<h6>Step 2: Write the spec before you prompt</h6>
+<p>Spend 10 minutes writing down four things:</p>
+<ol><li><strong>Input:</strong> what you paste or upload. Save a <strong>real example</strong>, with sensitive details changed if needed.</li><li><strong>Output:</strong> exactly what you want back. Write out an example by hand.</li><li><strong>Rules:</strong> the steps you currently do in your head, including edge cases ("if a name appears twice, merge them").</li><li><strong>What it doesn't need to do.</strong> This keeps the AI from overbuilding.</li></ol>
+<p>The example input and hand-written output matter more than anything else here. With concrete examples, the AI gets it right on the first try far more often than with descriptions.</p>
+<h6>Step 3: Ask for a single self-contained file</h6>
+<p>A prompt along these lines works well:</p>
+<blockquote><p>Build a single self-contained HTML file (inline CSS and JavaScript, no external libraries or build step) that does the following: [spec]. Here's a sample input: [paste]. Here's the output I expect for it: [paste]. Include a "Copy result" button. Keep the design simple and clean.</p></blockquote>
+<p>Useful extras to ask for:</p>
+<ul><li>"Save my last input/settings in localStorage so they're there next week."</li><li>"Show a clear error message if the input doesn't look right."</li><li>"Process everything locally in the browser; don't send data anywhere."</li></ul>
+<h6>Step 4: Run it and test with real data</h6>
+<ul><li>Save the code as <code>my-tool.html</code> and double-click it to open it in your browser.</li><li>Paste your real example in and <strong>check the output line by line against your hand-written version</strong>.</li><li>Then try awkward inputs: an empty field, extra blank lines, an unusually long entry, last month's odd case.</li></ul>
+<h6>Step 5: Iterate in small steps</h6>
+<p>Ask for one change at a time and be specific:</p>
+<ul><li>Weak: "It's broken."</li><li>Strong: "When the input has a trailing blank line, the total shows NaN. Expected: ignore blank lines." Paste the input that caused it.</li></ul>
+<p>If something in the browser looks wrong, open the developer console (right-click → Inspect → Console) and paste any red error text to the AI. That usually leads straight to the fix.</p>
+<p>When you're happy with it, ask for the <strong>complete updated file</strong> rather than fragments, so you always have one working copy.</p>
+<h6>Step 6: Make it easy to reach</h6>
+<ul><li>Keep it in a dedicated folder, such as <code>~/Tools/</code>, and bookmark the file in your browser.</li><li>Keep old versions (<code>my-tool-v1.html</code>, <code>v2</code>…) or put the folder in git so you can roll back.</li><li>Optionally, free static hosts like GitHub Pages or Netlify Drop let you open it from any device. Only do this if the tool doesn't embed anything private. Your data is still processed only in the browser, but the code itself becomes public.</li></ul>
+<h6>Step 7: Use it for real and refine</h6>
+<p>Use it for 2–3 weeks. Keep a short note of every time you had to fix the output by hand. Each fix is a feature request for your next round with the AI. Stop when the manual fixes stop.</p>
+<h6>Pitfalls to avoid</h6>
+<ul><li><strong>Scope creep.</strong> "While we're at it, add charts, login, and a database" turns a 1-hour tool into a project. Stay with one file and one job.</li><li><strong>Trusting it blindly.</strong> Re-check the output against your old method for the first few weeks.</li><li><strong>Sensitive data in prompts.</strong> Use made-up sample data when you talk to the AI. The finished tool can then handle the real data locally.</li><li><strong>Tasks that need live data.</strong> If the tool has to pull from your email, a bank, or an API, it's no longer a simple one-page tool. That's doable, but it's a different, more involved process.</li></ul>
+<hr>
+<p>When you've picked a task, tell me what goes in and what should come out, with an example if you can. I can write the first version with you here, save it as an HTML file in this folder, and we can go from there.</p>
+<!--/md--></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-r2" aria-labelledby="tab-r2">
+        <div class="request"><b>The request</b><p>I'm a freelance consultant and I send two or three quotes a week. Right now I copy an old Word file and redo the sums by hand, and I've made mistakes. Please build me a simple one-page tool for making quotes: I enter line items with hours and rates, a discount and VAT, and I get a clean quote I can print or save as a PDF. It should remember my company details and usual rates for next time. Save the tool in this folder.</p></div>
+        <p>Only tradecraft's skill and Claude with no skill got this request. Each one built a tool. Open each tool to try it.</p>
+        <div class="cols two-up">
+          <div class="col us">
+            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-simon-willison</p></div>
+            <div class="out" tabindex="0" role="region" aria-label="Request 3: reply from tradecraft's skill"><!--md:r2-tradecraft-->
+<p>I've built the quote tool and saved it in this folder as <strong><code>quote-maker.html</code></strong>. You type in your line items and the quote below updates as you go, with the sums done for you; one button prints it or saves it as a PDF. Double-click the file to open it in your browser. To save a PDF, click <strong>Print or save as PDF</strong> and pick "Save as PDF" as the printer.</p>
+<p>The prompts that built it are in <strong><code>quote-maker-prompts.md</code></strong>. To change the tool later, give an AI chat app the HTML file and describe the change in a line or two.</p>
+<p><strong>What I tested:</strong> I ran it in Chrome on a sample I made up: 6 h + 14.5 h at 95, 2 h at 120, 10% discount and 20% VAT. It gave £2,187.50 before the discount and £2,362.50 total, which is correct. Your details were still there after a reload, and the quote fits on one A4 page. I also checked it at phone width and with storage blocked. I haven't tried a real phone, Safari or Firefox, or a decimal comma typed as "14,5". Check the totals on your first couple of real quotes before you send them.</p>
+<p><strong>Messages on the page:</strong> I checked 10 of them. Two were misleading and I've fixed both. Building and testing also turned up 4 faults, all fixed.</p>
+<p><strong>Choices:</strong></p>
+<ul><li><strong>No AI inside the tool.</strong> It's plain arithmetic, done in whole pennies so rounding doesn't drift.</li><li><strong>Your details are saved in this browser,</strong> because you asked for it to remember them. If you clear your browser data or switch browsers, you'll need to enter them again.</li><li><strong>Discount, then VAT:</strong> the discount is a percentage off the subtotal, and VAT goes on the discounted amount.</li><li><strong>Warnings for gaps:</strong> a line with no hours or no rate is flagged in red on the form, so a £0 line can't slip through.</li></ul>
+<p><strong>Left out for now (say the word and I'll add any):</strong></p>
+<ul><li>A fixed-amount discount</li><li>Automatic quote numbering</li><li>Saving past quotes</li><li>A logo</li><li>A "valid until" date</li></ul>
+<p>Ask me why, and I'll show what Simon Willison's work shows behind any point.</p>
+<!--/md--></div>
+            <a class="open-tool" href="examples/quote-tool-tradecraft.html">Open the tool<span class="sr"> built by tradecraft's skill</span></a>
+          </div>
+          <div class="col">
+            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
+            <div class="out" tabindex="0" role="region" aria-label="Request 3: reply from Claude with no skill"><!--md:r2-plain-->
+<p>I've built the quote tool and saved it in this folder as <strong><code>quote-maker.html</code></strong>. Double-click it to open it in your browser. It's a single file and doesn't need internet or any installation.</p>
+<p><strong>How to use it</strong></p>
+<ol><li><strong>First time:</strong> the "My company details &amp; usual rates" panel opens automatically. Fill in your name, address, VAT number and bank details, and add your usual hourly rates, like "Strategy €95" or "Workshop €120". You can also add a logo and set your currency, default VAT rate, how many days a quote stays valid, and standard terms that print on every quote.</li><li><strong>Each quote:</strong> enter the client and subject. To add a line item, click one of your saved-rate buttons (e.g. "+ Strategy · €95.00/h") and type the hours. You can also add a blank line with your own description and rate. Then set a discount (percentage or fixed amount) and VAT.</li><li><strong>Print / Save as PDF:</strong> only the quote prints, without the editing panel. When saving a PDF, the suggested file name is the quote number and client name, e.g. "Quote Q-2026-001 Big Client BV".</li><li><strong>New quote:</strong> clears the current quote and gives it the next number (Q-2026-001, -002, …). Your company details and rates stay. If you change a quote number by hand, numbering carries on from there.</li></ol>
+<p><strong>Avoiding sum mistakes:</strong> all amounts are worked out in whole cents, so you won't get rounding errors like 0.1 + 0.2. The quote is updated as you type.</p>
+<p><strong>Testing:</strong> I tested it in Chrome with a sample quote:</p>
+<ul><li>12.5 h × €95 plus 3 h × €120, with a 10% discount and 21% VAT, came to <strong>€1,685.23</strong>. That matches the total worked out by hand.</li><li>Your details and the current quote were still there after reloading the page.</li><li>The quote number went up correctly when starting a new quote.</li><li>The PDF came out as a clean one-page A4 quote.</li></ul>
+<p>I haven't tested it in Safari or Firefox.</p>
+<p><strong>Things to know</strong></p>
+<ul><li><strong>Your details are saved only in this browser on this computer.</strong> Clearing browser data, switching browsers or moving the HTML file will lose them. Use <strong>Download backup</strong> in the settings panel to save a backup file, and <strong>Restore from backup…</strong> to load it again.</li><li>It keeps only the quote you're currently working on. Your saved PDFs are your record of past quotes.</li><li>The default VAT rate is set to 21% and the currency to EUR. Change these once in the settings panel if yours are different.</li><li>The column is called "Hours". For a fixed-price item, enter 1 hour and put the full price as the rate.</li></ul>
+<!--/md--></div>
+            <a class="open-tool" href="examples/quote-tool-plain.html">Open the tool<span class="sr"> built by Claude with no skill</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="measure">
+        <h2>Install</h2>
+        <p>You need a Claude plan that includes Claude Code. Type these two commands in Claude Code, one at a time.</p>
+      </div>
+      <ol class="install-steps">
+        <li>Add the tradecraft marketplace:
+          <div class="cmd"><pre>/plugin marketplace add gloriamu0001/tradecraft</pre><button type="button" aria-live="polite" data-copy="/plugin marketplace add gloriamu0001/tradecraft">Copy</button></div>
+        </li>
+        <li>Install tradecraft:
+          <div class="cmd"><pre>/plugin install tradecraft@tradecraft</pre><button type="button" aria-live="polite" data-copy="/plugin install tradecraft@tradecraft">Copy</button></div>
+        </li>
+        <li>Read the <a href="https://github.com/gloriamu0001/tradecraft/blob/main/docs/getting-started.md">getting-started guide</a> before your first build.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>tradecraft</strong>
+    <p>Free to use, share and adapt for non-commercial purposes under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Give credit, and share your changes under the same license.</p>
+    <p><a href="https://github.com/gloriamu0001/tradecraft">Source on GitHub</a>. <a href="https://github.com/gloriamu0001/tradecraft/blob/main/docs/getting-started.md">Getting-started guide</a>. <a href="https://github.com/gloriamu0001/tradecraft/blob/main/docs/privacy.md">Privacy</a>.</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach(b => {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+      catch (e) { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+    });
+  });
+
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function show(t, focus) {
+    tabs.forEach(x => {
+      const on = x === t;
+      x.setAttribute('aria-selected', on);
+      x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) t.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', e => {
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault();
+      show(tabs[(k + tabs.length) % tabs.length], true);
+    });
+  });
+  if (tabs.length) show(tabs[0]);
+</script>
+</body>
+</html>
