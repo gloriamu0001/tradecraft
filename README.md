@@ -50,7 +50,28 @@ You have one conversation with tradecraft at the start. After that it works on i
 
 ## The showcase: Simon Willison
 
+<img src="docs/showcase/simon-willison-cover.png" alt="Paper cut-out of Simon Willison beside small browser-window tools, while a pelican rides a bicycle past. Text: way-of-simon-willison, built by tradecraft. Stamp: Tested." width="100%">
+
 Simon Willison builds small one-page web tools with AI and publishes how he made each one. tradecraft studied that record and built [`way-of-simon-willison`](skills/way-of-simon-willison/SKILL.md). Its job: build a small one-page tool for one task you repeat, and hand over the tool and the prompt that made it.
+
+### How Simon Willison works
+
+tradecraft studied his public work before it wrote the skill. Five slides sum up how he works: how he writes, his working steps, his decisions and the bets behind them. [Download the slides (PDF)](docs/showcase/simon-willison-way-of-working.pdf).
+
+<details>
+<summary><b>See the five slides</b></summary>
+
+<img src="docs/showcase/slide-1.jpg" alt="Slide 1. Simon Willison: testing new AI models and building software with coding agents." width="100%">
+
+<img src="docs/showcase/slide-2.jpg" alt="Slide 2. Style: plain posts that show the test, its cost and its flaw." width="100%">
+
+<img src="docs/showcase/slide-3.jpg" alt="Slide 3. Method: same tests for every model; proof before code is shared." width="100%">
+
+<img src="docs/showcase/slide-4.jpg" alt="Slide 4. Judgment: trust own runs, compare cost per task, require proof." width="100%">
+
+<img src="docs/showcase/slide-5.jpg" alt="Slide 5. Strategy: publish the full record so others can reuse it." width="100%">
+
+</details>
 
 ### The three tests
 

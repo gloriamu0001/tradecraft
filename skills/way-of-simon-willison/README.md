@@ -1,5 +1,7 @@
 # way-of-simon-willison
 
+<img src="https://raw.githubusercontent.com/gloriamu0001/tradecraft/main/docs/showcase/simon-willison-cover.png" alt="Paper cut-out of Simon Willison beside small browser-window tools, while a pelican rides a bicycle past. Text: way-of-simon-willison, built by tradecraft. Stamp: Tested." width="100%">
+
 Simon Willison lists 246 small browser tools on his tools site, "built mostly with the help of LLMs"; this skill builds a small one-page tool for your own repeated task his way.
 
 ## What this skill does

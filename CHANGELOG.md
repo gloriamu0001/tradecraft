@@ -4,6 +4,9 @@ All notable changes to tradecraft are listed here. Versions follow [semantic ver
 
 ## [Unreleased]
 
+- `way-of-simon-willison`: a cover image at the top of its README.
+- README: the showcase opens with the cover image and adds "How Simon Willison works", five slides with a PDF download.
+
 ## [0.1.0] - 2026-12-04
 
 First public release.
