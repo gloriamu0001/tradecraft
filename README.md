@@ -56,7 +56,7 @@ Simon Willison builds small one-page web tools with AI and publishes how he made
 
 ### How Simon Willison works
 
-tradecraft studied his public work before it wrote the skill. Five slides sum up how he works: how he writes, his working steps, his decisions and the bets behind them. [Download the slides (PDF)](docs/showcase/simon-willison-way-of-working.pdf).
+Five slides on how Simon Willison works, drawn from his public work: how he writes, his working steps, his decisions and the bets behind them. The skill's job, building small one-page tools, is one part of that. [Download the slides (PDF)](https://gloriamu0001.github.io/tradecraft/showcase/simon-willison-way-of-working.pdf).
 
 <details>
 <summary><b>See the five slides</b></summary>
