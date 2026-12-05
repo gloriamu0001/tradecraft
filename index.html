@@ -116,9 +116,6 @@
   .steps > li:last-child { padding-bottom: .6rem; }
   .steps > li::before { content: counter(step); position: absolute; left: -4.75rem; top: .05rem; width: 2.1rem; text-align: center; font: 800 1.75rem/1 var(--display); color: var(--ink); }
   .steps p { margin: 0; }
-  .tests { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .55rem; }
-  .tests li { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: .6rem .9rem; }
-  .tests strong { display: block; }
 
   /* What you get */
   .get { background: var(--sheet); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -140,6 +137,15 @@
   .verdict li { position: relative; padding-left: 2.1rem; }
   .verdict li::before { content: "\2713"; position: absolute; left: 0; top: .05rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--mat); color: var(--chalk); font: 700 .9rem/1.5rem var(--sans); text-align: center; }
   .verdict strong { display: block; }
+  .cover { display: block; width: 100%; height: auto; border-radius: 10px; margin: 1.2rem 0 1.6rem; box-shadow: 0 6px 22px rgba(20,58,46,.18); }
+  .deck { margin: 0 0 4rem; }
+  .deck-slides { list-style: none; margin: 1.2rem 0 0; padding: 0; }
+  .deck-slides img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; background: #F5EEE4; }
+  .deck-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .9rem; }
+  .deck-nav button { font: 700 1.2rem/1 var(--sans); color: var(--chalk); background: var(--mat); border: 0; border-radius: 6px; width: 2.8rem; height: 2.4rem; cursor: pointer; }
+  .deck-nav button:hover { background: var(--mat-deep); }
+  .deck-count { font: 600 1rem var(--mono); min-width: 9.5rem; text-align: center; }
+  .deck-pdf { margin-left: auto; font-weight: 600; }
   .h-big { font: 700 clamp(1.7rem, 3.4vw, 2.3rem)/1.1 var(--display); margin: 0 0 .8rem; }
   .note-defaults { color: var(--ink-soft); border-left: 4px solid var(--ochre); padding-left: .9rem; }
 
@@ -271,12 +277,7 @@
         </li>
         <li>
           <h3>Fresh AI agents test it</h3>
-          <p>Every built skill gets three tests:</p>
-          <ul class="tests">
-            <li><strong>True to the evidence<span class="sr">.</span></strong>Is every statement about the expert in the evidence?</li>
-            <li><strong>Closer to the expert<span class="sr">.</span></strong>Is the skill's work closer to the expert's real work than plain AI's work?</li>
-            <li><strong>Usable<span class="sr">.</span></strong>Is the finished piece usable?</li>
-          </ul>
+          <p>Every built skill gets three tests. <a href="#verdict">See them in the example below.</a></p>
         </li>
         <li>
           <h3>It labels the job honestly</h3>
@@ -317,6 +318,7 @@
     <div class="wrap">
       <div class="measure">
         <h2>Example: the way of Simon Willison</h2>
+        <img class="cover" src="showcase/simon-willison-cover.png" width="1600" height="900" alt="Paper cut-out of Simon Willison smiling in front of an ochre arch, with small browser-window tools floating around him, while a pelican rides a bicycle past. Text: Built by tradecraft, way-of-simon-willison, small one-page tools for the tasks you repeat, built the way Simon Willison builds his. Stamp: Tested.">
         <p>tradecraft is the skill you install. It builds new skills. <code>way-of-simon-willison</code> is one skill that tradecraft built, from Simon Willison's public work. It comes with tradecraft, so you can try one before you build your own.</p>
         <p>Simon Willison did not make, review or endorse this skill. The same holds for any skill you build about a real person.</p>
       </div>
@@ -329,13 +331,33 @@
         <ul class="labels" aria-label="Label"><li class="label l-tested">Tested</li></ul>
       </div>
 
-      <div class="verdict">
+      <div class="verdict" id="verdict">
         <h3>It passed all three tests</h3>
         <ul>
           <li><strong>True to the evidence<span class="sr">: passed.</span></strong>Is every statement about him in the evidence?</li>
           <li><strong>Closer to his real work<span class="sr">: passed.</span></strong>Is its work closer to his real work than plain Claude's?</li>
           <li><strong>Usable<span class="sr">: passed.</span></strong>Is the finished piece usable?</li>
         </ul>
+      </div>
+
+      <div class="measure">
+        <h3 class="h-big" id="how-he-works">How Simon Willison works</h3>
+        <p>Five slides on how Simon Willison works, drawn from his public work: how he writes, his working steps, his decisions and the bets behind them. The skill's job, building small one-page tools, is one part of that.</p>
+      </div>
+      <div class="deck" role="region" aria-roledescription="carousel" aria-labelledby="how-he-works">
+        <ul class="deck-slides">
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Cover" data-name="Cover"><a href="showcase/slide-1.jpg"><img src="showcase/slide-1.jpg" width="1920" height="1080" loading="lazy" alt="Cover slide. Simon Willison is an independent open-source developer, co-creator of Django and creator of Datasette. His blog has run since 2002. Full text in the PDF."></a></li>
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Style" data-name="Style" hidden><a href="showcase/slide-2.jpg"><img src="showcase/slide-2.jpg" width="1920" height="1080" loading="lazy" alt="Slide 2, style. How he writes up model tests and tool builds: voice, proof on the page, what he never does, and three kinds of post. Full text in the PDF."></a></li>
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Method" data-name="Method" hidden><a href="showcase/slide-3.jpg"><img src="showcase/slide-3.jpg" width="1920" height="1080" loading="lazy" alt="Slide 3, method. His two routines: testing each new AI model on release day, and building tools with coding agents. Full text in the PDF."></a></li>
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Judgment" data-name="Judgment" hidden><a href="showcase/slide-4.jpg"><img src="showcase/slide-4.jpg" width="1920" height="1080" loading="lazy" alt="Slide 4, judgment. How he decides whether a model is good, whether a test means anything, and whether code is ready to share. Full text in the PDF."></a></li>
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Strategy" data-name="Strategy" hidden><a href="showcase/slide-5.jpg"><img src="showcase/slide-5.jpg" width="1920" height="1080" loading="lazy" alt="Slide 5, strategy. The bets behind his choices, and the values that guide them. Full text in the PDF."></a></li>
+        </ul>
+        <div class="deck-nav">
+          <button type="button" class="deck-prev" aria-label="Previous slide">&larr;</button>
+          <span class="deck-count" aria-live="polite">1 / 5: Cover</span>
+          <button type="button" class="deck-next" aria-label="Next slide">&rarr;</button>
+          <a class="deck-pdf" href="showcase/simon-willison-way-of-working.pdf">Download the slides (PDF)</a>
+        </div>
       </div>
 
       <div class="measure">
@@ -620,6 +642,23 @@
     });
   });
   if (tabs.length) show(tabs[0]);
+
+  document.querySelectorAll('.deck').forEach(deck => {
+    const slides = [...deck.querySelectorAll('.slide')];
+    const count = deck.querySelector('.deck-count');
+    let at = 0;
+    function go(n) {
+      at = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => { s.hidden = i !== at; });
+      count.textContent = (at + 1) + ' / ' + slides.length + ': ' + slides[at].dataset.name;
+    }
+    deck.querySelector('.deck-prev').addEventListener('click', () => go(at - 1));
+    deck.querySelector('.deck-next').addEventListener('click', () => go(at + 1));
+    deck.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
+    });
+  });
 </script>
 </body>
 </html>
