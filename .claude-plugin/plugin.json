@@ -17,7 +17,7 @@
     "workflow",
     "claude-code"
   ],
-  "version": "0.1.0",
+  "version": "0.1.1",
   "icon": ".claude-plugin/icon.png",
   "privacyPolicyUrl": "https://github.com/gloriamu0001/tradecraft/blob/main/docs/privacy.md",
   "documentationUrl": "https://github.com/gloriamu0001/tradecraft/blob/main/docs/getting-started.md",
