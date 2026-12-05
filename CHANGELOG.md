@@ -4,6 +4,8 @@ All notable changes to tradecraft are listed here. Versions follow [semantic ver
 
 ## [Unreleased]
 
+- README: the "Try both tools" link now opens the landing page section "The same request, three ways".
+
 ## [0.1.1] - 2026-12-05
 
 - `way-of-simon-willison`: a cover image at the top of its README.

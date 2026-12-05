@@ -481,7 +481,7 @@ I haven't tested it in Safari or Firefox.
 
 </details>
 
-Try both tools on the [landing page](https://gloriamu0001.github.io/tradecraft/#showcase).
+Try both tools on the [landing page](https://gloriamu0001.github.io/tradecraft/#three-ways).
 
 A skill that follows an expert also follows their defaults. In the build request, tradecraft's tool used Simon Willison's plain page style. Ask the skill to change anything that doesn't suit you.
 
