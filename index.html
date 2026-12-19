@@ -137,6 +137,8 @@
   .verdict li { position: relative; padding-left: 2.1rem; }
   .verdict li::before { content: "\2713"; position: absolute; left: 0; top: .05rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--mat); color: var(--chalk); font: 700 .9rem/1.5rem var(--sans); text-align: center; }
   .verdict strong { display: block; }
+  .verdict.mixed { border-left-color: #8A9A91; }
+  .verdict li.no::before { content: "\2717"; background: #8A9A91; }
   .deck { margin: 0 0 4rem; }
   .deck-slides { list-style: none; margin: 1.2rem 0 0; padding: 0; }
   .deck-slides img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; background: #F5EEE4; }
@@ -579,6 +581,53 @@
 <!--/md--></div>
             <a class="open-tool" href="examples/quote-tool-plain.html">Open the tool<span class="sr"> built by Claude with no skill</span></a>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="example-paul-graham">
+    <div class="wrap">
+      <div class="measure">
+        <h2>Second example: the way of Paul Graham</h2>
+        <p><code>way-of-paul-graham</code> is a second skill that tradecraft built, from Paul Graham's public work: 172 of his Hacker News replies to specific startups, 23 essays in which he judges a named startup, his stated method, first-hand accounts by founders and partners, and criticism with his own admitted misses.</p>
+        <p>Paul Graham did not make, review or endorse this skill.</p>
+      </div>
+
+      <div class="job">
+        <div>
+          <p class="name">way-of-paul-graham</p>
+          <p><strong>The job:</strong> judge a young startup (an idea, a product or page, or an application) and write its founders a few plain sentences: where it stands or what is wrong, and the one thing to do next.</p>
+        </div>
+        <ul class="labels" aria-label="Label"><li class="label l-unproven">Not proven</li></ul>
+      </div>
+
+      <div class="verdict mixed" id="verdict-paul-graham">
+        <h3>It passed two of the three tests</h3>
+        <ul>
+          <li><strong>True to the evidence<span class="sr">: passed.</span></strong>About 1 sentence in 43 about him went beyond the evidence.</li>
+          <li class="no"><strong>Closer to his real work<span class="sr">: not passed.</span></strong>On five of his real replies, plain Claude came a little closer. He wrote a few blunt lines; both answers ran long.</li>
+          <li><strong>Usable<span class="sr">: passed.</span></strong>After one fix, a judge would use its reply in all three tasks after a small edit.</li>
+        </ul>
+      </div>
+
+      <div class="measure">
+        <h3 class="h-big" id="how-pg-works">How Paul Graham judges a startup</h3>
+        <p>Five slides on how Paul Graham judges very young startups and advises their founders, drawn from his public work: how his replies read, his working steps, his decisions and the bets behind them.</p>
+      </div>
+      <div class="deck" role="region" aria-roledescription="carousel" aria-labelledby="how-pg-works">
+        <ul class="deck-slides">
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Cover" data-name="Cover"><a href="showcase/paul-graham-slide-1.jpg"><img src="showcase/paul-graham-slide-1.jpg" width="1920" height="1080" loading="lazy" alt="Cover slide. Paul Graham co-founded Y Combinator and for years judged specific startups in short Hacker News replies and in essays. Full text in the PDF."></a></li>
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Style" data-name="Style" hidden><a href="showcase/paul-graham-slide-2.jpg"><img src="showcase/paul-graham-slide-2.jpg" width="1920" height="1080" loading="lazy" alt="Slide 2, style. A few plain sentences, one fault, one action: his voice, the action, what he never does, and three kinds of reply. Full text in the PDF."></a></li>
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Method" data-name="Method" hidden><a href="showcase/paul-graham-slide-3.jpg"><img src="showcase/paul-graham-slide-3.jpg" width="1920" height="1080" loading="lazy" alt="Slide 3, method. Use it first, weigh people and idea apart, pick one problem: feedback on a product, and a founder's decision. Full text in the PDF."></a></li>
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Judgment" data-name="Judgment" hidden><a href="showcase/paul-graham-slide-4.jpg"><img src="showcase/paul-graham-slide-4.jpg" width="1920" height="1080" loading="lazy" alt="Slide 4, judgment. How he decides about an idea, about the founders, and about how hard to push. Full text in the PDF."></a></li>
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Strategy" data-name="Strategy" hidden><a href="showcase/paul-graham-slide-5.jpg"><img src="showcase/paul-graham-slide-5.jpg" width="1920" height="1080" loading="lazy" alt="Slide 5, strategy. This early, the founders are the evidence: the bets behind his choices, and the values that guide them. Full text in the PDF."></a></li>
+        </ul>
+        <div class="deck-nav">
+          <button type="button" class="deck-prev" aria-label="Previous slide">&larr;</button>
+          <span class="deck-count" aria-live="polite">1 / 5: Cover</span>
+          <button type="button" class="deck-next" aria-label="Next slide">&rarr;</button>
+          <a class="deck-pdf" href="showcase/paul-graham-way-of-working.pdf">Download the slides (PDF)</a>
         </div>
       </div>
     </div>
