@@ -7,7 +7,7 @@ This guide is for people who use Claude but have never installed anything from G
 ### What you need
 
 - A Claude plan that includes Claude Code and the Opus, Sonnet and Fable models.
-- Room in your plan's usage. A build uses tens to hundreds of millions of tokens, depending on how much public work the expert has. tradecraft warns you about this on its first screen, before you commit.
+- Room in your plan's usage. A full build uses about 100 to 150 million tokens, counting tradecraft's own conversation and its helper agents. That is an estimate from the example builds, not a measurement. tradecraft warns you about this on its first screen, before you commit.
 - To use fewer tokens, start Claude Code on a cheaper model, and tell tradecraft at the start which models to use for its helpers. It keeps its test agents on the stronger models, so the test results stay trustworthy.
 - Claude Code. If you don't have it, follow Anthropic's [Claude Code quickstart](https://code.claude.com/docs/en/quickstart). It installs a program you open in the Terminal app.
 
