@@ -4,8 +4,8 @@ All notable changes to tradecraft are listed here. Versions follow [semantic ver
 
 ## [Unreleased]
 
-- `way-of-paul-graham`: a second example skill built by tradecraft. It judges a young startup (an idea, a product or an application) and advises its founders in a short reply with one next action. Label: not proven (true to the evidence: pass; close to his real work: further; usable piece: pass after one fix round). Its file of whole examples of his work is left out of the public copy.
-- README: a section on the second showcase.
+- `way-of-paul-graham`: a second example skill built by tradecraft. It judges a young startup (an idea, a product or an application) and advises its founders in a short reply with one next action. Label: not proven (true to the evidence: pass; close to his real work: further, and after the fix round no difference shown on three more of his replies; usable piece: pass after one fix round). Its file of whole examples of his work is left out of the public copy.
+- README and landing page: a section on the second showcase, with its cover, five slides on how Paul Graham judges a startup, and the slides as a PDF.
 - README: the "Try both tools" link now opens the landing page section "The same request, three ways".
 
 ## [0.1.1] - 2026-12-05

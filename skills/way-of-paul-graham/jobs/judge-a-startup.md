@@ -190,7 +190,7 @@ Choices and what I held back: I gave a verdict on the whole business because you
 
 ## Based on
 
-- 172 Hacker News comments by Paul Graham (user pg) that judge or advise a particular startup, 2007 to 2019, chosen from 8,104 of his comments: 46 on the poster's own startup, 89 in threads about YC-funded companies, 37 on other companies. None from 2011, and five from 2014 or later. Four further comments were set aside unread for testing.
+- 172 Hacker News comments by Paul Graham (user pg) that judge or advise a particular startup, 2007 to 2019, chosen from 8,104 of his comments: 46 on the poster's own startup, 89 in threads about YC-funded companies, 37 on other companies. None from 2011, and five from 2014 or later. Four further comments were set aside unread for testing, and three more, from 2007 and 2009, for a second run of the closeness test.
 - 23 essays, 2005 to 2024: 13 that judge a named company or founder (among them the 2009 emails on Airbnb, The Airbnbs, The Reddits, What I Did this Summer) and 10 on method.
 - 37 pieces in which he states his method, up to 2026, among them Default Alive or Default Dead? (2015), How to Earn a Billion Dollars (2026) and Making Startups Powerful (2026). These are statements, not pieces of work.
 - First-hand accounts and conversations from 25 sources, 2005 to 2026: Justin Kan, Aaron Swartz, Steve Huffman, Alexis Ohanian, Drew Houston, Brian Chesky, Kevin Hale, Emmett Shear, Sam Altman, Parker Conrad, Jessica Livingston and Graham himself.
