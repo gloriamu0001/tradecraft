@@ -1,7 +1,7 @@
 {
   "name": "tradecraft",
   "displayName": "tradecraft: work the way an expert works",
-  "description": "Builds a skill that does one real job the way a named expert does it, from their public work, and tests it against the plain AI. Includes way-of-simon-willison, a skill it built.",
+  "description": "Builds a skill that does one real job the way a named expert does it, from their public work, and tests it against the plain AI. Includes two skills it built: way-of-simon-willison and way-of-paul-graham.",
   "author": {
     "name": "gloriamu0001",
     "url": "https://github.com/gloriamu0001"

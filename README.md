@@ -34,6 +34,8 @@ Most "think like an expert" prompts copy what experts say about their work. What
 
 **[`way-of-simon-willison`](skills/way-of-simon-willison/SKILL.md) is an example of what tradecraft produces.** It is included so you can try a built skill before you run a build. It builds a small one-page web tool for a task you repeat, the way Simon Willison does, and hands you the tool and the prompt that made it. It runs in Claude Code and in the Claude app.
 
+**[`way-of-paul-graham`](skills/way-of-paul-graham/SKILL.md) is a second example.** It judges your startup (an idea, a product or an application) and writes you a few plain sentences: where it stands or what is wrong, and the one thing to do next, the way Paul Graham's feedback to founders does. Its label is "not proven": see [A second showcase: Paul Graham](#a-second-showcase-paul-graham).
+
 ## How a build runs
 
 You have one conversation with tradecraft at the start. After that it works on its own, and asks again only if it cannot read a key source.
@@ -484,6 +486,18 @@ I haven't tested it in Safari or Firefox.
 Try both tools on the [landing page](https://gloriamu0001.github.io/tradecraft/#three-ways).
 
 A skill that follows an expert also follows their defaults. In the build request, tradecraft's tool used Simon Willison's plain page style. Ask the skill to change anything that doesn't suit you.
+
+## A second showcase: Paul Graham
+
+Paul Graham co-founded Y Combinator and has written for years about judging startups and their founders. tradecraft studied 172 of his Hacker News replies to specific startups, 23 essays in which he judges a named startup, 37 pieces on his stated method, 25 first-hand accounts by founders and partners, and 23 sources of criticism and his own admitted misses. It built [`way-of-paul-graham`](skills/way-of-paul-graham/SKILL.md). Its job: judge a young startup and advise its founders, in a short reply with one next action.
+
+**Label: not proven.** It passed two of the three tests and failed one:
+
+- **Is it true?** Pass. About 1 in 43 sentences about Paul Graham in its answers went beyond its evidence in a way a reader would act on.
+- **Is it close to his real work?** No. Two of his real replies were turned into tasks, and both judges put the plain AI's answers closer to what he wrote (7 against 4, and 7 against 3, out of 24). This was measured before the fix round.
+- **Is the piece usable?** Pass, after one round of fixes. A judge would use its reply in all three tasks after a small edit; the plain AI's replies held four made-up facts.
+
+The public copy leaves out the file of whole examples of his work, because his essays and comments carry no open licence. The skill works without it. Full results and limits are in its [README](skills/way-of-paul-graham/README.md).
 
 ## Install
 

@@ -11,7 +11,7 @@
     {
       "name": "tradecraft",
       "source": "./",
-      "description": "The tradecraft builder and way-of-simon-willison, an expert skill it built.",
+      "description": "The tradecraft builder and two expert skills it built: way-of-simon-willison and way-of-paul-graham.",
       "category": "productivity"
     }
   ]
