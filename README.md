@@ -34,6 +34,8 @@ Most "think like an expert" prompts copy what experts say about their work. What
 
 **[`way-of-simon-willison`](skills/way-of-simon-willison/SKILL.md) is an example of what tradecraft produces.** It is included so you can try a built skill before you run a build. It builds a small one-page web tool for a task you repeat, the way Simon Willison does, and hands you the tool and the prompt that made it. It runs in Claude Code and in the Claude app.
 
+**[`way-of-paul-graham`](skills/way-of-paul-graham/SKILL.md) is a second example.** It judges your startup (an idea, a product or an application) and writes you a few plain sentences: where it stands or what is wrong, and the one thing to do next, the way Paul Graham's feedback to founders does. Its label is "not proven": see [A second showcase: Paul Graham](#a-second-showcase-paul-graham).
+
 ## How a build runs
 
 You have one conversation with tradecraft at the start. After that it works on its own, and asks again only if it cannot read a key source.
@@ -484,6 +486,41 @@ I haven't tested it in Safari or Firefox.
 Try both tools on the [landing page](https://gloriamu0001.github.io/tradecraft/#three-ways).
 
 A skill that follows an expert also follows their defaults. In the build request, tradecraft's tool used Simon Willison's plain page style. Ask the skill to change anything that doesn't suit you.
+
+## A second showcase: Paul Graham
+
+<img src="docs/showcase/paul-graham-cover.png" alt="Paper cut-out of a startup's web page with one block circled in red pencil, under a short reply note, on a gold arch. Text: way-of-paul-graham, built by tradecraft. Stamp: Not proven." width="100%">
+
+Paul Graham co-founded Y Combinator and for years judged specific startups in public, in short Hacker News replies and in essays. tradecraft studied 172 of his Hacker News replies to specific startups, 23 essays in which he judges a named startup, 37 pieces on his stated method, 25 first-hand accounts by founders and partners, and 23 sources of criticism and his own admitted misses. It built [`way-of-paul-graham`](skills/way-of-paul-graham/SKILL.md). Its job: judge a young startup and advise its founders, in a short reply with one next action.
+
+### How Paul Graham judges a startup
+
+Five slides on how Paul Graham judges very young startups and advises their founders, drawn from his public work: how his replies read, his working steps, his decisions and the bets behind them. [Download the slides (PDF)](https://gloriamu0001.github.io/tradecraft/showcase/paul-graham-way-of-working.pdf).
+
+<details>
+<summary><b>See the five slides</b></summary>
+
+<img src="docs/showcase/paul-graham-slide-1.jpg" alt="Slide 1. Paul Graham: judging very young startups and advising their founders." width="100%">
+
+<img src="docs/showcase/paul-graham-slide-2.jpg" alt="Slide 2. Style: a few plain sentences, one fault, one action." width="100%">
+
+<img src="docs/showcase/paul-graham-slide-3.jpg" alt="Slide 3. Method: use it first, weigh people and idea apart, pick one problem." width="100%">
+
+<img src="docs/showcase/paul-graham-slide-4.jpg" alt="Slide 4. Judgment: back the founders, test the idea, push while it helps." width="100%">
+
+<img src="docs/showcase/paul-graham-slide-5.jpg" alt="Slide 5. Strategy: this early, the founders are the evidence." width="100%">
+
+</details>
+
+### The three tests
+
+**Label: not proven.** Fresh AI agents that had not seen the build tested the skill three ways. It passed two and failed one:
+
+- **Is it true?** Pass. About 1 in 43 sentences about Paul Graham in its answers went beyond its evidence in a way a reader would act on.
+- **Is it close to his real work?** No. Five of his real replies, kept unread during the build, were turned into tasks. Before the fix round, both judges put the plain AI's answers closer to what he wrote (7 against 4, and 7 against 3, out of 24). After it, on three more replies, the plain AI was still a little closer (11 against 8, and 11 against 9, out of 32). He wrote a few blunt lines; both answers ran long.
+- **Is the piece usable?** Pass, after one round of fixes. A judge would use its reply in all three tasks after a small edit; the plain AI's replies held four made-up facts.
+
+The public copy leaves out the file of whole examples of his work, because his essays and comments carry no open licence. The skill works without it. Full results and limits are in its [README](skills/way-of-paul-graham/README.md). Paul Graham did not make, review or endorse this skill.
 
 ## Install
 
