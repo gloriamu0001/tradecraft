@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>add-locale skill, written with Lauren Tan&#x27;s own skills</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#222;background:#FBF8F2}pre{background:#fff;border:1px solid #ddd;padding:1rem;overflow:auto;font-size:13.5px;white-space:pre-wrap}h2{font-size:1rem;font-family:ui-monospace,monospace;margin-top:2rem}</style></head><body>
+<p><a href="../#three-ways-lt">Back to tradecraft</a></p>
+<h1>The add-locale skill, written with Lauren Tan&#x27;s own skills</h1>
+<p>pstack, loaded as skills. Written in a copy of <a href="https://github.com/python-humanize/humanize">python-humanize</a> (MIT licence) on 19 December 2026, for the request "Write a skill for coding agents in this repo, so an agent can add a new locale without me checking every step." Below is every file it wrote or changed, in full. Nothing was committed to python-humanize.</p>
+<h2>.claude/skills/add-locale/SKILL.md</h2>
+<pre>---
+name: add-locale
+description: Add a new translation (locale) to humanize, from an empty catalog to a pull request that passes CI. Use when asked to add a language, locale, or translation, or to create a new humanize.po under src/humanize/locale/.
+---
+
+# Add a locale
+
+A locale is one catalog, `src/humanize/locale/&lt;locale&gt;/LC_MESSAGES/humanize.po`, plus a README entry and tests. `scripts/locales.py` creates the catalog and checks it. Do not create or edit the catalog headers by hand, and do not use `msginit`.
+
+Run Python with Babel installed (`pip install babel`, or use the tox environment). Run every command from the repository root.
+
+## Steps
+
+1. Pick the locale code. Use the CLDR code with a region, such as `sw_KE`, like `hi_IN` and `ta_IN`. Use a bare language code, such as `eo`, only when the language has no region. If the folder already exists, stop: the task is a fix to that catalog, not a new locale.
+
+2. Create the catalog:
+
+   ```sh
+   python scripts/locales.py new sw_KE
+   ```
+
+   It writes every message from the source with empty translations, the `Language` and `Language-Team` headers, and the CLDR plural rule. Keep the `Plural-Forms` header it writes.
+
+3. Translate every `msgstr`. Read &quot;Translation rules&quot; below first. If the English text is already correct in the language, such as `kB`, copy it. Never leave a `msgstr` empty: humanize then prints English.
+
+4. Add the language name in two places, both in alphabetical order:
+   - `README_NAMES` in `scripts/locales.py`, for example `&quot;sw_KE&quot;: &quot;Swahili&quot;,`.
+   - The list under &quot;It is localized to:&quot; in `README.md`, for example `- Swahili`.
+
+5. Run the check:
+
+   ```sh
+   python scripts/locales.py check sw_KE
+   ```
+
+   It compiles the catalog and prints the real output of each humanize function in the locale. Fix every `FAIL` line. For each `REVIEW` line, confirm that the language uses one word for every plural form, or translate each form.
+
+6. Read the printed output line by line as a reader of the language would. Compare each `intword` line with its number: `1000000000` must read as one thousand million, not one million million.
+
+7. If the check says that the separators differ from CLDR, add the locale to `_THOUSANDS_SEPARATOR` and `_DECIMAL_SEPARATOR` in `src/humanize/i18n.py` with the values it prints. Then add a case to `test_intcomma` in `tests/test_i18n.py`.
+
+8. Add tests to `tests/test_i18n.py` that assert output you confirmed in step 6. Add rows to the existing parametrized tests, not new test functions:
+   - `test_intword_i18n`: `1_000_000`, `2_500_000`, and `1_000_000_000`.
+   - `test_ordinal_genders`: 1 and 2, for each gender that differs.
+   - `test_naturaltime_persian` shows the pattern for `naturaltime` in the past and in the future.
+
+9. Run the tests:
+
+   ```sh
+   PYTHONPATH=src python -m pytest tests/test_i18n.py tests/test_locales.py
+   ```
+
+10. If `xgettext` and `msgmerge` are installed, run the same step as CI:
+
+    ```sh
+    git add src/humanize/locale/sw_KE
+    scripts/update-translations.sh
+    git diff -I &#x27;^&quot;POT-Creation-Date: &#x27; -- src/humanize/locale
+    ```
+
+    Expect no output. If the diff changes your catalog, keep the change. If it changes another catalog, run `git checkout -- &lt;that catalog&gt;`, because another change caused it. If the tools are not installed, the &quot;Translation catalogs up to date&quot; CI job runs this step.
+
+11. Delete `humanize.pot` if it exists. Commit `humanize.po` only. Git ignores the `.mo` files, and the release build compiles them.
+
+## Translation rules
+
+The check cannot judge meaning. Past pull requests broke these rules:
+
+- **Plural forms of scale words.** The source uses the singular word as the plural msgid: `msgid &quot;million&quot;` and `msgid_plural &quot;million&quot;`. Still translate `msgstr[1]` as the plural word, such as Portuguese `milhões`. `check` prints which numbers use each `msgstr[n]`. PR #565 fixed `pt_PT`, which used `milhão` for every number.
+- **Short scale.** humanize uses the short scale: a billion is 10⁹, a trillion is 10¹², a quadrillion is 10¹⁵. Translate the number, not the English word. PR #551 fixed `hi_IN` and PR #473 fixed `zh_CN` and `zh_HK`.
+- **Placeholders.** Keep every `%d` and `%s` from the msgid, with the same count and type. You can move a placeholder in the sentence. Never put `%` in a string whose msgid has none. `time.py` replaces `%d` with `%s` in `&quot;%d year&quot;`, so keep `%d` there.
+- **Ordinal suffixes.** The 20 messages with `msgctxt &quot;N (male)&quot;` and `&quot;N (female)&quot;` are suffixes for numbers that end in digit N. humanize writes the suffix directly after the digits, with no space: `5` + `msgstr`. Translate all 20, even when they are the same word.
+- **Relative time.** `&quot;%s ago&quot;` and `&quot;%s from now&quot;` wrap a duration such as &quot;3 seconds&quot;. Check both directions in the `naturaltime` output. PR #461 fixed a Persian `&quot;%s from now&quot;` that meant &quot;until now&quot;.
+- **Fuzzy flags.** gettext ignores an entry marked `#, fuzzy`. Delete the flag after you check the entry. PR #528 fixed Korean entries that were all fuzzy.
+- **Unknown language.** If you do not speak the language, say so in the pull request. List the strings that need a native speaker&#x27;s review. Never present machine output as reviewed.
+
+## What enforces each rule
+
+| Rule | Enforced by |
+| --- | --- |
+| The catalog has exactly the messages in the source, without line numbers | `check`, and the CI job &quot;Translation catalogs up to date&quot; |
+| The `Language` header names this locale | `check`, and `test_language_header_matches_folder` for every locale |
+| `Plural-Forms` groups numbers as CLDR does | `new` writes it. `check` and `test_plural_forms_match_cldr` fail on any other rule |
+| Placeholders match the msgid | `check`, and `test_placeholders_match_msgid` for every locale |
+| No empty `msgstr`, no fuzzy entry, no fuzzy header | `check` |
+| Every plural form is the plural word | `check` prints `REVIEW`. You confirm each line |
+| Separators match CLDR | `check` |
+| The README lists every locale, in order | `check`, and `test_readme_lists_every_locale` |
+| Tests cover the locale | `check` fails until `tests/test_i18n.py` names the locale |
+| Translations mean the right thing | You, in step 6, and a native speaker&#x27;s review |
+
+`LEGACY_PLURAL_FORMS` in `scripts/locales.py` lists older catalogs whose plural rules predate the check. Never add a locale to it.
+
+## Pull request
+
+Name the pull request &quot;Add &lt;Language&gt; (&lt;locale&gt;) translation&quot;. In the body, paste the `intword`, `naturaltime`, and `ordinal` lines from the check output. State who reviewed the translation.
+</pre>
+<h2>scripts/locales.py</h2>
+<pre>&quot;&quot;&quot;Create and check humanize translation catalogs.
+
+Usage:
+    python scripts/locales.py new LOCALE
+    python scripts/locales.py check LOCALE
+
+`new` writes src/humanize/locale/LOCALE/LC_MESSAGES/humanize.po with every
+message from the source, empty translations, the right headers and the CLDR
+plural rule. `check` fails on the mistakes that past locale pull requests made,
+compiles the catalog and prints the real output of humanize in that locale.
+
+Requires Babel (`pip install babel`). tests/test_locales.py imports this file.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import gettext
+import io
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+from babel import Locale, UnknownLocaleError, numbers
+from babel.messages.catalog import Catalog, Message
+from babel.messages.extract import extract_from_file
+from babel.messages.mofile import write_mo
+from babel.messages.plurals import get_plural
+from babel.messages.pofile import read_po, write_po
+from babel.plural import PluralRule, to_gettext
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Hashable, Sequence
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SOURCE = ROOT / &quot;src&quot; / &quot;humanize&quot;
+LOCALE_DIR = SOURCE / &quot;locale&quot;
+README = ROOT / &quot;README.md&quot;
+I18N_TESTS = ROOT / &quot;tests&quot; / &quot;test_i18n.py&quot;
+
+# The same keywords as the xgettext call in scripts/update-translations.sh.
+KEYWORDS: dict[str, None | tuple[int, ...] | tuple[tuple[int, str], int]] = {
+    &quot;_&quot;: None,
+    &quot;N_&quot;: None,
+    &quot;P_&quot;: ((1, &quot;c&quot;), 2),
+    &quot;PS_&quot;: ((1, &quot;c&quot;), 2),
+    &quot;NS_&quot;: (1, 2),
+    &quot;_ngettext&quot;: (1, 2),
+}
+
+# The name of each locale in the README list &quot;It is localized to:&quot;.
+# Add the new locale here and to the README list, in alphabetical order.
+README_NAMES = {
+    &quot;ar&quot;: &quot;Arabic&quot;,
+    &quot;bn_BD&quot;: &quot;Bengali&quot;,
+    &quot;ca_ES&quot;: &quot;Catalan&quot;,
+    &quot;da_DK&quot;: &quot;Danish&quot;,
+    &quot;de_DE&quot;: &quot;German&quot;,
+    &quot;el_GR&quot;: &quot;Greek&quot;,
+    &quot;eo&quot;: &quot;Esperanto&quot;,
+    &quot;es_ES&quot;: &quot;Spanish&quot;,
+    &quot;eu&quot;: &quot;Basque&quot;,
+    &quot;fa_IR&quot;: &quot;Persian&quot;,
+    &quot;fi_FI&quot;: &quot;Finnish&quot;,
+    &quot;fr_FR&quot;: &quot;French&quot;,
+    &quot;he_IL&quot;: &quot;Hebrew&quot;,
+    &quot;hi_IN&quot;: &quot;Hindi&quot;,
+    &quot;hu_HU&quot;: &quot;Hungarian&quot;,
+    &quot;id_ID&quot;: &quot;Indonesian&quot;,
+    &quot;it_IT&quot;: &quot;Italian&quot;,
+    &quot;ja_JP&quot;: &quot;Japanese&quot;,
+    &quot;ko_KR&quot;: &quot;Korean&quot;,
+    &quot;lv&quot;: &quot;Latvian&quot;,
+    &quot;nb&quot;: &quot;Norwegian&quot;,
+    &quot;nl_NL&quot;: &quot;Dutch&quot;,
+    &quot;pl_PL&quot;: &quot;Polish&quot;,
+    &quot;pt_BR&quot;: &quot;Brazilian Portuguese&quot;,
+    &quot;pt_PT&quot;: &quot;European Portuguese&quot;,
+    &quot;ru_RU&quot;: &quot;Russian&quot;,
+    &quot;si_LK&quot;: &quot;Sinhala&quot;,
+    &quot;sk_SK&quot;: &quot;Slovak&quot;,
+    &quot;sl_SI&quot;: &quot;Slovenian&quot;,
+    &quot;sv_SE&quot;: &quot;Swedish&quot;,
+    &quot;ta_IN&quot;: &quot;Tamil&quot;,
+    &quot;tlh&quot;: &quot;Klingon&quot;,
+    &quot;tr_TR&quot;: &quot;Turkish&quot;,
+    &quot;uk_UA&quot;: &quot;Ukrainian&quot;,
+    &quot;uz&quot;: &quot;Uzbek&quot;,
+    &quot;vi_VN&quot;: &quot;Vietnamese&quot;,
+    &quot;zh_CN&quot;: &quot;Simplified Chinese&quot;,
+    &quot;zh_HK&quot;: &quot;Traditional Chinese&quot;,
+}
+
+# Locales whose Plural-Forms header disagrees with CLDR. They predate this check.
+# Never add a locale here: a new locale must use the rule that `new` writes.
+LEGACY_PLURAL_FORMS = frozenset(
+    {&quot;bn_BD&quot;, &quot;fa_IR&quot;, &quot;he_IL&quot;, &quot;ko_KR&quot;, &quot;lv&quot;, &quot;tlh&quot;, &quot;zh_CN&quot;, &quot;zh_HK&quot;}
+)
+
+# Integers on which two plural rules must agree.
+PLURAL_SAMPLES = list(range(1201)) + [
+    m * 10**k for k in range(3, 34, 3) for m in (1, 2, 5, 21)
+]
+
+ENTRY_PATH = &quot;src/humanize/locale/{}/LC_MESSAGES/humanize.po&quot;
+
+
+def catalog_path(locale: str) -&gt; pathlib.Path:
+    &quot;&quot;&quot;Return the path of the catalog of a locale.&quot;&quot;&quot;
+    return LOCALE_DIR / locale / &quot;LC_MESSAGES&quot; / &quot;humanize.po&quot;
+
+
+def read_catalog(locale: str) -&gt; Catalog:
+    &quot;&quot;&quot;Read the catalog of a locale.&quot;&quot;&quot;
+    with catalog_path(locale).open(&quot;rb&quot;) as stream:
+        return read_po(stream)
+
+
+def source_messages() -&gt; Catalog:
+    &quot;&quot;&quot;Extract every message from the source, in xgettext order.&quot;&quot;&quot;
+    catalog = Catalog()
+    for path in sorted(SOURCE.glob(&quot;*.py&quot;)):
+        relative = path.relative_to(ROOT).as_posix()
+        for _lineno, message, _comments, context in extract_from_file(
+            &quot;python&quot;, str(path), keywords=KEYWORDS, comment_tags=(), options={}
+        ):
+            catalog.add(message, None, [(relative, None)], context=context)
+    return catalog
+
+
+def _classes(expr: str) -&gt; list[int]:
+    function = gettext.c2py(expr)
+    return [function(n) for n in PLURAL_SAMPLES]
+
+
+def _partition(labels: Sequence[Hashable]) -&gt; list[int]:
+    &quot;&quot;&quot;Number classes by first appearance, so only the grouping matters.&quot;&quot;&quot;
+    seen: dict[Hashable, int] = {}
+    return [seen.setdefault(label, len(seen)) for label in labels]
+
+
+def cldr_partitions(locale: str) -&gt; list[list[int]]:
+    &quot;&quot;&quot;Return the integer groupings that CLDR allows for this locale.
+
+    The first is the full CLDR rule. Romance languages also get the rule
+    without the &quot;many&quot; form for exact millions, because every Romance catalog
+    in this repo uses two forms.
+    &quot;&quot;&quot;
+    rule = Locale.parse(locale).plural_form
+    tags = [rule(n) for n in PLURAL_SAMPLES]
+    partitions = [_partition(tags)]
+    many = [n for n, tag in zip(PLURAL_SAMPLES, tags) if tag == &quot;many&quot;]
+    if many and all(n % 1_000_000 == 0 for n in many):
+        partitions.append(_partition([&quot;other&quot; if t == &quot;many&quot; else t for t in tags]))
+    return partitions
+
+
+def expected_plural_forms(locale: str) -&gt; str:
+    &quot;&quot;&quot;Return the Plural-Forms header value that `new` writes.&quot;&quot;&quot;
+    rule = Locale.parse(locale).plural_form
+    rules = dict(rule.rules)
+    many = [n for n in PLURAL_SAMPLES if rule(n) == &quot;many&quot;]
+    if many and all(n % 1_000_000 == 0 for n in many):
+        del rules[&quot;many&quot;]
+    reduced = PluralRule(rules)
+    used = {reduced(n) for n in PLURAL_SAMPLES}
+    if used == {&quot;other&quot;}:
+        return &quot;nplurals=1; plural=0;&quot;
+    if used == {&quot;one&quot;, &quot;other&quot;}:
+        ones = {n for n in PLURAL_SAMPLES if reduced(n) == &quot;one&quot;}
+        if ones == {1}:
+            return &quot;nplurals=2; plural=(n != 1);&quot;
+        if ones == {0, 1}:
+            return &quot;nplurals=2; plural=(n &gt; 1);&quot;
+    plural = get_plural(locale)
+    value = f&quot;nplurals={plural.num_plurals}; plural={plural.plural_expr};&quot;
+    if _partition(_classes(plural.plural_expr)) in cldr_partitions(locale):
+        return value
+    return to_gettext(reduced)
+
+
+def plural_problem(locale: str, catalog: Catalog) -&gt; str | None:
+    &quot;&quot;&quot;Say how the Plural-Forms header disagrees with CLDR, or return None.&quot;&quot;&quot;
+    try:
+        allowed = cldr_partitions(locale)
+    except UnknownLocaleError:
+        return f&quot;CLDR has no plural rule for {locale!r}.&quot;
+    actual = _classes(catalog.plural_expr)
+    if max(actual) &gt;= catalog.num_plurals:
+        return f&quot;plural={catalog.plural_expr} returns an index &gt;= nplurals.&quot;
+    if _partition(actual) not in allowed:
+        return (
+            f&quot;Plural-Forms groups numbers differently from CLDR. Use &quot;
+            f&#x27;&quot;{expected_plural_forms(locale)}&quot;.&#x27;
+        )
+    return None
+
+
+def language_problem(locale: str, catalog: Catalog) -&gt; str | None:
+    &quot;&quot;&quot;Say how the Language header names another language, or return None.&quot;&quot;&quot;
+    header = dict(catalog.mime_headers).get(&quot;Language&quot;, &quot;&quot;)
+    if header.split(&quot;_&quot;)[0] != locale.split(&quot;_&quot;)[0]:
+        return f&#x27;The header says &quot;Language: {header}&quot;, which is not {locale}.&#x27;
+    return None
+
+
+def placeholder_problems(catalog: Catalog) -&gt; list[str]:
+    &quot;&quot;&quot;List translations whose % placeholders differ from their msgid.&quot;&quot;&quot;
+    problems = [
+        f&quot;{_label(message)}: {error}&quot;
+        for message, errors in catalog.check()
+        for error in errors
+    ]
+    for message in catalog:
+        if not message.id or &quot;python-format&quot; in message.flags:
+            continue
+        if any(&quot;%&quot; in s for s in _strings(message)):
+            problems.append(f&quot;{_label(message)}: the msgid has no %, so remove it.&quot;)
+    return problems
+
+
+def readme_names() -&gt; list[str]:
+    &quot;&quot;&quot;Return the language names in the README list.&quot;&quot;&quot;
+    text = README.read_text(encoding=&quot;utf-8&quot;)
+    block = text.split(&quot;It is localized to:\n\n&quot;, 1)[1].split(&quot;\n\n&quot;, 1)[0]
+    return [line[2:] for line in block.splitlines()]
+
+
+def _label(message: Message) -&gt; str:
+    msgid = message.id[0] if isinstance(message.id, tuple) else message.id
+    context = f&quot; (msgctxt {message.context!r})&quot; if message.context else &quot;&quot;
+    return f&quot;{msgid!r}{context}&quot;
+
+
+def _strings(message: Message) -&gt; list[str]:
+    if isinstance(message.string, str):
+        return [message.string]
+    return list(message.string)
+
+
+def new(locale: str) -&gt; int:
+    &quot;&quot;&quot;Write an empty catalog for a new locale.&quot;&quot;&quot;
+    try:
+        parsed = Locale.parse(locale)
+    except (UnknownLocaleError, ValueError) as error:
+        print(f&quot;FAIL: {error}. Use a CLDR code such as sw_KE or ro_RO.&quot;)
+        return 1
+    if str(parsed) != locale:
+        print(f&quot;FAIL: Write the locale as {parsed}.&quot;)
+        return 1
+    path = catalog_path(locale)
+    if path.exists():
+        print(f&quot;FAIL: {path.relative_to(ROOT)} exists. Edit it instead.&quot;)
+        return 1
+
+    name = parsed.get_language_name(&quot;en&quot;) or locale
+    catalog = Catalog(
+        locale=locale,
+        domain=&quot;humanize&quot;,
+        header_comment=(
+            f&quot;# {name} translations for humanize.\n&quot;
+            &quot;# This file is distributed under the same license as the humanize &quot;
+            &quot;package.\n#&quot;
+        ),
+        project=&quot;humanize&quot;,
+        msgid_bugs_address=&quot;https://github.com/python-humanize/humanize/issues&quot;,
+        language_team=name,
+        revision_date=dt.datetime.now(dt.UTC),
+        fuzzy=False,
+    )
+    catalog.mime_headers = [(&quot;Plural-Forms&quot;, expected_plural_forms(locale))]
+    for message in source_messages():
+        if message.id:
+            catalog.add(
+                message.id, None, message.locations, context=message.context
+            )
+
+    buffer = io.BytesIO()
+    write_po(buffer, catalog, width=79, include_lineno=False)
+    path.parent.mkdir(parents=True)
+    path.write_bytes(buffer.getvalue().rstrip(b&quot;\n&quot;) + b&quot;\n&quot;)
+    print(f&quot;Wrote {path.relative_to(ROOT)} with {len(catalog)} messages.&quot;)
+    print(f&quot;Plural-Forms: {expected_plural_forms(locale)}&quot;)
+    print(f&quot;Translate every msgstr. Then run: python scripts/locales.py check {locale}&quot;)
+    return 0
+
+
+def check(locale: str) -&gt; int:
+    &quot;&quot;&quot;Check the catalog of a new locale and print its real output.&quot;&quot;&quot;
+    path = catalog_path(locale)
+    if not path.exists():
+        print(f&quot;FAIL: {ENTRY_PATH.format(locale)} does not exist. Run `new` first.&quot;)
+        return 1
+    catalog = read_catalog(locale)
+    failures: list[str] = []
+    reviews: list[str] = []
+
+    expected = [(m.context, m.id) for m in source_messages() if m.id]
+    actual = [(m.context, m.id) for m in catalog if m.id]
+    if actual != expected:
+        missing = [i for i in expected if i not in actual]
+        extra = [i for i in actual if i not in expected]
+        failures.append(
+            &quot;The messages differ from the source &quot;
+            f&quot;(missing {missing[:3]}, extra {extra[:3]}). Delete the catalog and &quot;
+            &quot;run `new` again, then copy your translations into it.&quot;
+        )
+    if catalog.fuzzy:
+        failures.append(
+            &#x27;Delete &quot;#, fuzzy&quot; above the header. pybabel compile skips a fuzzy &#x27;
+            &quot;catalog, so the whole locale falls back to English.&quot;
+        )
+    if catalog.obsolete:
+        failures.append(f&quot;Delete the {len(catalog.obsolete)} obsolete #~ entries.&quot;)
+    if re.search(r&quot;^#: .*\.py:\d&quot;, path.read_text(encoding=&quot;utf-8&quot;), re.MULTILINE):
+        failures.append(&quot;Remove line numbers from the #: comments (see PR #517).&quot;)
+
+    if problem := language_problem(locale, catalog):
+        failures.append(problem)
+    if problem := plural_problem(locale, catalog):
+        failures.append(problem)
+    failures += placeholder_problems(catalog)
+
+    for message in catalog:
+        if not message.id:
+            continue
+        if message.fuzzy:
+            failures.append(
+                f&quot;{_label(message)} is marked fuzzy, so gettext ignores it. &quot;
+                &quot;Check it and delete the fuzzy flag.&quot;
+            )
+        if not all(_strings(message)):
+            failures.append(
+                f&quot;{_label(message)} has an empty msgstr. Translate it, or copy &quot;
+                &quot;the English text when the English is correct.&quot;
+            )
+        strings = _strings(message)
+        if len(strings) &gt; 1 and len(set(strings)) == 1:
+            reviews.append(f&quot;{_label(message)}: every plural form is {strings[0]!r}.&quot;)
+
+    if README_NAMES.get(locale) is None:
+        failures.append(f&quot;Add {locale!r} to README_NAMES in scripts/locales.py.&quot;)
+    elif README_NAMES[locale] not in readme_names():
+        failures.append(f&quot;Add &#x27;- {README_NAMES[locale]}&#x27; to the README list.&quot;)
+    elif readme_names() != sorted(readme_names()):
+        failures.append(&quot;Sort the README list of languages.&quot;)
+
+    if f&#x27;&quot;{locale}&quot;&#x27; not in I18N_TESTS.read_text(encoding=&quot;utf-8&quot;):
+        failures.append(
+            f&#x27;Add test cases for &quot;{locale}&quot; to tests/test_i18n.py that assert real &#x27;
+            &quot;output, such as intword, naturaltime and ordinal.&quot;
+        )
+    if (ROOT / &quot;humanize.pot&quot;).exists():
+        failures.append(&quot;Delete humanize.pot. It is generated and never committed.&quot;)
+
+    with (path.parent / &quot;humanize.mo&quot;).open(&quot;wb&quot;) as stream:
+        write_mo(stream, catalog)
+    failures += _separator_problems(locale)
+    _print_samples(locale, catalog)
+
+    if reviews:
+        print(&quot;\nREVIEW: these plural forms are all the same. Confirm that the&quot;)
+        print(&quot;language does not change the word, or translate each form:&quot;)
+        for review in reviews:
+            print(f&quot;  - {review}&quot;)
+    if failures:
+        print(f&quot;\n{len(failures)} FAIL:&quot;)
+        for failure in failures:
+            print(f&quot;  - {failure}&quot;)
+        return 1
+    print(f&quot;\nOK: {locale} passes every check.&quot;)
+    return 0
+
+
+def _run_humanize(code: str) -&gt; str:
+    return subprocess.run(
+        [sys.executable, &quot;-c&quot;, code],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={**os.environ, &quot;PYTHONPATH&quot;: str(ROOT / &quot;src&quot;)},
+    ).stdout
+
+
+def _separator_problems(locale: str) -&gt; list[str]:
+    output = _run_humanize(
+        &quot;import humanize.i18n as i; &quot;
+        f&quot;i.activate({locale!r}); &quot;
+        &quot;import json; &quot;
+        &quot;print(json.dumps([i.thousands_separator(), i.decimal_separator()]))&quot;
+    )
+    thousands, decimal = json.loads(output)
+    cldr_thousands = numbers.get_group_symbol(locale)
+    if cldr_thousands.isspace():
+        cldr_thousands = &quot; &quot;
+    cldr_decimal = numbers.get_decimal_symbol(locale)
+    if (thousands, decimal) == (cldr_thousands, cldr_decimal):
+        return []
+    return [
+        f&quot;CLDR writes 1234567.5 as 1{cldr_thousands}234{cldr_thousands}567&quot;
+        f&quot;{cldr_decimal}5, but humanize uses {thousands!r} and {decimal!r}. Add &quot;
+        f&#x27;&quot;{locale}&quot;: &quot;{cldr_thousands}&quot; to _THOUSANDS_SEPARATOR and &#x27;
+        f&#x27;&quot;{locale}&quot;: &quot;{cldr_decimal}&quot; to _DECIMAL_SEPARATOR in &#x27;
+        &quot;src/humanize/i18n.py.&quot;
+    ]
+
+
+def _print_samples(locale: str, catalog: Catalog) -&gt; None:
+    print(f&quot;Plural-Forms: nplurals={catalog.num_plurals};&quot;, end=&quot; &quot;)
+    print(f&quot;plural={catalog.plural_expr}&quot;)
+    classes = _classes(catalog.plural_expr)
+    for index in range(catalog.num_plurals):
+        examples = [n for n, c in zip(PLURAL_SAMPLES, classes) if c == index][:8]
+        print(f&quot;  msgstr[{index}] is used for n = {&#x27;, &#x27;.join(map(str, examples))}&quot;)
+    print(&quot;\nReal output. A native speaker must be able to read every line:&quot;)
+    code = f&quot;&quot;&quot;
+import datetime as dt
+import humanize as h
+h.activate({locale!r})
+now = dt.datetime(2020, 2, 2)
+rows = []
+for s in (1, 3, 60, 120, 3600, 7200, 86400, 3 * 86400, 40 * 86400, 400 * 86400):
+    for sign in (-1, 1):
+        value = now + sign * dt.timedelta(seconds=s)
+        rows.append((&quot;naturaltime&quot;, sign * s, h.naturaltime(value, when=now)))
+for s in (0.002, 1, 5, 21, 5 * 365 * 86400):
+    rows.append((&quot;naturaldelta&quot;, s, h.naturaldelta(s)))
+rows.append((&quot;precisedelta&quot;, 3667, h.precisedelta(3667)))
+for v in (10**3, 2 * 10**3, 10**6, 25 * 10**5, 10**9, 10**12, 10**15, 10**33, 10**100):
+    rows.append((&quot;intword&quot;, v, h.intword(v)))
+rows.append((&quot;intcomma&quot;, 1234567.5, h.intcomma(1234567.5)))
+for v in range(10):
+    rows.append((&quot;apnumber&quot;, v, h.apnumber(v)))
+for g in (&quot;male&quot;, &quot;female&quot;):
+    for v in (1, 2, 3, 4, 11, 21):
+        rows.append((&quot;ordinal &quot; + g, v, h.ordinal(v, gender=g)))
+for v in (1, 42, 3000, 3_000_000):
+    rows.append((&quot;naturalsize&quot;, v, h.naturalsize(v)))
+rows.append((&quot;naturalsize binary&quot;, 3000, h.naturalsize(3000, binary=True)))
+for d in (-1, 0, 1):
+    day = dt.date.today() + dt.timedelta(days=d)
+    rows.append((&quot;naturalday&quot;, d, h.naturalday(day)))
+rows.append((&quot;natural_list&quot;, 2, h.natural_list([&quot;a&quot;, &quot;b&quot;])))
+for name, arg, out in rows:
+    print(f&quot;  {{name:&lt;20}} {{arg!s:&lt;12}} {{out}}&quot;)
+&quot;&quot;&quot;
+    print(_run_humanize(code), end=&quot;&quot;)
+
+
+def main() -&gt; int:
+    &quot;&quot;&quot;Run the command line.&quot;&quot;&quot;
+    parser = argparse.ArgumentParser(description=&quot;Create and check catalogs.&quot;)
+    parser.add_argument(&quot;command&quot;, choices=(&quot;new&quot;, &quot;check&quot;))
+    parser.add_argument(&quot;locale&quot;, help=&quot;CLDR locale code, for example sw_KE&quot;)
+    args = parser.parse_args()
+    return new(args.locale) if args.command == &quot;new&quot; else check(args.locale)
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main())
+</pre>
+<h2>tests/test_locales.py</h2>
+<pre>&quot;&quot;&quot;Checks that every translation catalog must pass.
+
+The checks live in scripts/locales.py. Run `python scripts/locales.py check
+LOCALE` for the stricter checks on a new locale.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip(&quot;babel&quot;)
+
+_SCRIPT = Path(__file__).resolve().parents[1] / &quot;scripts&quot; / &quot;locales.py&quot;
+_spec = importlib.util.spec_from_file_location(&quot;locales&quot;, _SCRIPT)
+assert _spec is not None
+assert _spec.loader is not None
+locales = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(locales)
+
+LOCALES = sorted(p.name for p in locales.LOCALE_DIR.iterdir() if p.is_dir())
+
+
+def test_readme_lists_every_locale() -&gt; None:
+    missing = [locale for locale in LOCALES if locale not in locales.README_NAMES]
+    assert not missing, f&quot;Add {missing} to README_NAMES in scripts/locales.py&quot;
+    expected = sorted(set(locales.README_NAMES.values()))
+    assert locales.readme_names() == expected, (
+        &quot;The README list &#x27;It is localized to:&#x27; must hold exactly the names in &quot;
+        &quot;README_NAMES, in alphabetical order&quot;
+    )
+
+
+@pytest.mark.parametrize(&quot;locale&quot;, LOCALES)
+def test_language_header_matches_folder(locale: str) -&gt; None:
+    catalog = locales.read_catalog(locale)
+    assert locales.language_problem(locale, catalog) is None
+
+
+@pytest.mark.parametrize(&quot;locale&quot;, LOCALES)
+def test_plural_forms_match_cldr(locale: str) -&gt; None:
+    catalog = locales.read_catalog(locale)
+    problem = locales.plural_problem(locale, catalog)
+    if locale in locales.LEGACY_PLURAL_FORMS:
+        assert problem is not None, f&quot;Remove {locale} from LEGACY_PLURAL_FORMS&quot;
+        pytest.skip(f&quot;{locale} predates the check: {problem}&quot;)
+    assert problem is None
+
+
+@pytest.mark.parametrize(&quot;locale&quot;, LOCALES)
+def test_placeholders_match_msgid(locale: str) -&gt; None:
+    catalog = locales.read_catalog(locale)
+    assert locales.placeholder_problems(catalog) == []
+
+
+def test_plural_rule_written_by_new_passes_check() -&gt; None:
+    for locale in (&quot;de_DE&quot;, &quot;fr_FR&quot;, &quot;hi_IN&quot;, &quot;ja_JP&quot;, &quot;pt_PT&quot;, &quot;ru_RU&quot;, &quot;sw_KE&quot;):
+        rule = locales.expected_plural_forms(locale)
+        catalog = locales.Catalog(locale=locale)
+        catalog.mime_headers = [(&quot;Plural-Forms&quot;, rule)]
+        assert locales.plural_problem(locale, catalog) is None, (locale, rule)
+</pre>
+<h2>Changes to files already in the repository (diff)</h2>
+<pre>diff --git a/README.md b/README.md
+index 20bbe82..7060063 100644
+--- a/README.md
++++ b/README.md
+@@ -27,6 +27,7 @@ size or throughput. It is localized to:
+ - Greek
+ - Hebrew
+ - Hindi
++- Hungarian
+ - Indonesian
+ - Italian
+ - Japanese
+@@ -44,6 +45,7 @@ size or throughput. It is localized to:
+ - Spanish
+ - Swedish
+ - Tamil
++- Traditional Chinese
+ - Turkish
+ - Ukrainian
+ - Uzbek
+@@ -254,11 +256,11 @@ each locale&#x27;s `.po` file and compiles the binary `.mo` catalogs.
+ How to add a new locale:
+ 
+ ```sh
+-mkdir -p src/humanize/locale/&lt;locale name&gt;/LC_MESSAGES
+-msginit -i humanize.pot -o src/humanize/locale/&lt;locale name&gt;/LC_MESSAGES/humanize.po --locale &lt;locale name&gt;
++python scripts/locales.py new &lt;locale name&gt;
++# translate every msgstr in src/humanize/locale/&lt;locale name&gt;/LC_MESSAGES/humanize.po
++python scripts/locales.py check &lt;locale name&gt;
+ ```
+ 
+-Where `&lt;locale name&gt;` is a locale abbreviation, eg. `en_GB`, `pt_BR` or just `ru`, `fr`
+-etc.
+-
+-List the language at the top of this README.
++Where `&lt;locale name&gt;` is a CLDR locale code, eg. `sw_KE` or `ro_RO`. `check` lists
++everything that is still missing, including the README entry and the tests. Coding
++agents follow `.claude/skills/add-locale/SKILL.md`.
+diff --git a/requirements-mypy.txt b/requirements-mypy.txt
+index a128aee..0b369d0 100644
+--- a/requirements-mypy.txt
++++ b/requirements-mypy.txt
+@@ -1,3 +1,4 @@
++babel
+ mypy==2.4.1
+ pytest
+ types-freezegun
+</pre>
+</body></html>

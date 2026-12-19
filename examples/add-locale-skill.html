@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>add-locale skill, written with tradecraft&#x27;s skill</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#222;background:#FBF8F2}pre{background:#fff;border:1px solid #ddd;padding:1rem;overflow:auto;font-size:13.5px;white-space:pre-wrap}h2{font-size:1rem;font-family:ui-monospace,monospace;margin-top:2rem}</style></head><body>
+<p><a href="../#three-ways-lt">Back to tradecraft</a></p>
+<h1>The add-locale skill, written with tradecraft&#x27;s skill</h1>
+<p>way-of-lauren-tan. Written in a copy of <a href="https://github.com/python-humanize/humanize">python-humanize</a> (MIT licence) on 19 December 2026, for the request "Write a skill for coding agents in this repo, so an agent can add a new locale without me checking every step." Below is every file it wrote or changed, in full. Nothing was committed to python-humanize.</p>
+<h2>.claude/skills/add-locale/SKILL.md</h2>
+<pre>---
+name: add-locale
+description: Add a new translation (locale) to humanize, from a catalog built with pybabel to a checked, translated .po file. Use for /add-locale, &quot;add a translation&quot;, &quot;add a new locale&quot;, &quot;add Malay support&quot;, &quot;translate humanize into&quot;.
+---
+
+# Add a locale
+
+**You own the new catalog and its proof. A locale is done when the locale check prints PASS and every line of its sample output reads right in that language, not when the tests pass.**
+
+1. Build the catalog from the source code with these two commands. Do not copy another locale&#x27;s `.po` file: a copy brings that language&#x27;s header and plural rule with it. The README&#x27;s `msginit` commands need GNU gettext; these need only Babel.
+   ```sh
+   pybabel extract --no-default-keywords -k _ -k N_ -k P_:1c,2 -k PS_:1c,2 -k NS_:1,2 -k _ngettext:1,2 --add-location=file -o /tmp/humanize.pot src/humanize
+   pybabel init -i /tmp/humanize.pot -d src/humanize/locale -D humanize -l &lt;locale&gt;
+   ```
+   For a language with one plural form, `pybabel init` prints &quot;msg has more translations than num_plurals of catalog&quot; warnings; the catalog it writes is still right.
+2. Translate every entry in `src/humanize/locale/&lt;locale&gt;/LC_MESSAGES/humanize.po`:
+   - Inflect each plural form where the language does: `msgstr[1] &quot;milhões&quot;`, not `msgstr[1] &quot;milhão&quot;` again.
+   - Translate the whole message. `&quot;1 year, %d day&quot;` becomes `&quot;1 বছর, %d দিন&quot;`, not `&quot;%d বছর&quot;`.
+   - Use the word speakers use for each large number: `&quot;अरब&quot;` for billion in Hindi, not the transliteration `&quot;बिलियन&quot;`.
+3. If the language writes 1234567.89 as `1.234.567,89` or `1 234 567,89`, add the locale to `_THOUSANDS_SEPARATOR` and `_DECIMAL_SEPARATOR` in `src/humanize/i18n.py`, and assertions for it to `test_intcomma` in `tests/test_i18n.py`.
+4. Add the language&#x27;s English name to the list at the top of `README.md`, in alphabetical order.
+5. Run `python .claude/skills/add-locale/scripts/check_locale.py &lt;locale&gt;` from the repository root (it needs Babel). Fix the `.po` file for each `FAIL` line and run it again until it prints `PASS`. Then read every line of the sample output it prints. A line marked `same as English` must be correct as it stands in that language; fix any line a native speaker would not write, and run again.
+6. Prove it: run `pybabel compile -d src/humanize/locale -D humanize`, then `python -m pytest -rs`. Done means the check prints `PASS`, and pytest shows no failure and no skip whose reason is &quot;Generate .mo&quot;. The skip &quot;Translation updates require xgettext&quot; is expected where GNU gettext is not installed. Do not change the check script or a test to make it pass.
+
+**Reply:** `PASS` or `BLOCKED` first. Then the files you changed; the sample output of the check, as printed; each translation you are not sure of, for a native speaker to review; the pytest summary line.
+</pre>
+<h2>.claude/skills/add-locale/scripts/check_locale.py</h2>
+<pre>&quot;&quot;&quot;Check one humanize locale catalog, then print what humanize says in that locale.
+
+Run from the repository root:
+
+    python .claude/skills/add-locale/scripts/check_locale.py &lt;locale&gt;
+
+Needs Babel (pip install babel). Exits 0 on PASS, 1 on FAIL, 2 when it cannot run.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import datetime as dt
+import gettext
+import sys
+import tempfile
+from pathlib import Path
+
+from babel.core import UnknownLocaleError
+from babel.messages.extract import extract_from_dir
+from babel.messages.frontend import parse_keywords
+from babel.messages.mofile import write_mo
+from babel.messages.plurals import get_plural
+from babel.messages.pofile import read_po
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+# The same keywords as scripts/update-translations.sh.
+KEYWORDS = parse_keywords(
+    [&quot;_&quot;, &quot;N_&quot;, &quot;P_:1c,2&quot;, &quot;PS_:1c,2&quot;, &quot;NS_:1,2&quot;, &quot;_ngettext:1,2&quot;]
+)
+SOURCE = Path(&quot;src/humanize&quot;)
+
+
+def template_messages() -&gt; dict[tuple[str, str | None], bool]:
+    &quot;&quot;&quot;Return {(msgid, context): is_plural} for every string in the source.&quot;&quot;&quot;
+    found: dict[tuple[str, str | None], bool] = {}
+    for _file, _line, message, _comments, context in extract_from_dir(
+        str(SOURCE), method_map=[(&quot;*.py&quot;, &quot;python&quot;)], keywords=KEYWORDS
+    ):
+        if isinstance(message, tuple):
+            found[(message[0], context)] = True
+        else:
+            found.setdefault((message, context), False)
+    return found
+
+
+def plural_classes(expr: str, upto: int = 1000) -&gt; list[list[int]]:
+    &quot;&quot;&quot;Group 0..upto by the plural form that `expr` picks for them.&quot;&quot;&quot;
+    pick = gettext.c2py(expr)
+    groups: dict[int, list[int]] = {}
+    for n in range(upto + 1):
+        groups.setdefault(pick(n), []).append(n)
+    return sorted(groups.values())
+
+
+def check(locale: str, po_path: Path) -&gt; list[str]:
+    &quot;&quot;&quot;Return one line for each problem found in the catalog.&quot;&quot;&quot;
+    fails: list[str] = []
+    with po_path.open(&quot;rb&quot;) as stream:
+        catalog = read_po(stream)
+    headers = dict(catalog.mime_headers)
+
+    if catalog.fuzzy:
+        fails.append(
+            &quot;the header entry (msgid \&quot;\&quot;) is marked fuzzy, so pybabel compile skips &quot;
+            &quot;the whole catalog. Delete its &#x27;#, fuzzy&#x27; line.&quot;
+        )
+
+    language = headers.get(&quot;Language&quot;, &quot;&quot;)
+    if language.split(&quot;_&quot;)[0] != locale.split(&quot;_&quot;)[0]:
+        fails.append(
+            f&#x27;header &quot;Language: {language}&quot; is not this locale. &#x27;
+            f&#x27;Set it to &quot;Language: {locale}&quot;.&#x27;
+        )
+
+    header_expr = catalog.plural_expr
+    try:
+        cldr_count, cldr_expr = get_plural(locale)
+    except UnknownLocaleError:
+        print(
+            f&quot;NOTE: Babel has no plural rule for {locale}; &quot;
+            &quot;the Plural-Forms line was not checked.&quot;
+        )
+    else:
+        if plural_classes(header_expr) != plural_classes(cldr_expr):
+            fails.append(
+                f&quot;Plural-Forms picks forms differently from the rule for {locale} &quot;
+                f&quot;for numbers 0 to 1000. Use: &quot;
+                f&#x27;&quot;Plural-Forms: nplurals={cldr_count}; plural={cldr_expr};\\n&quot;, &#x27;
+                &quot;then give every plural message that many msgstr lines.&quot;
+            )
+
+    for (msgid, context), is_plural in sorted(
+        template_messages().items(), key=lambda item: (item[0][0], item[0][1] or &quot;&quot;)
+    ):
+        name = f&#x27;&quot;{msgid}&quot;&#x27; + (f&#x27; (context &quot;{context}&quot;)&#x27; if context else &quot;&quot;)
+        message = catalog.get(msgid, context=context)
+        if message is None:
+            fails.append(
+                f&quot;{name} is missing. Extract the template again and run pybabel update &quot;
+                &quot;(step 1 of SKILL.md).&quot;
+            )
+            continue
+        if message.fuzzy:
+            fails.append(
+                f&quot;{name} is marked fuzzy, so humanize ignores it. &quot;
+                &quot;Check the translation, then delete the &#x27;#, fuzzy&#x27; line.&quot;
+            )
+        strings = message.string
+        if not isinstance(strings, tuple):
+            strings = (strings,)
+        if is_plural and not isinstance(message.string, tuple):
+            fails.append(f&quot;{name} needs msgid_plural and msgstr[0], msgstr[1] lines.&quot;)
+        for index, text in enumerate(strings):
+            if not text:
+                form = f&quot; msgstr[{index}]&quot; if is_plural else &quot;&quot;
+                fails.append(
+                    f&quot;{name} has an empty translation{form}. Where the language uses &quot;
+                    &#x27;the English text unchanged (such as &quot;kB&quot;), write it as the msgstr.&#x27;
+                )
+        for s in strings:
+            other = sorted({ch for ch in s if ch.isdigit() and ch not in &quot;0123456789&quot;})
+            if other:
+                fails.append(
+                    f&#x27;{name}: the translation &quot;{s}&quot; writes digits as {&quot;&quot;.join(other)}. &#x27;
+                    &quot;humanize prints every number with 0-9, so write 0-9 here too.&quot;
+                )
+                break
+
+    for message, errors in catalog.check():
+        for error in errors:
+            msgid = message.id if isinstance(message.id, str) else message.id[0]
+            fails.append(
+                f&#x27;&quot;{msgid}&quot;: {error}. &#x27;
+                &quot;Keep every %s, %d and %(name)s of the English text.&quot;
+            )
+
+    return fails
+
+
+def samples(locale: str, po_path: Path) -&gt; None:
+    &quot;&quot;&quot;Print humanize output in the locale next to a mark where it equals English.&quot;&quot;&quot;
+    # Use this checkout&#x27;s humanize, not an installed copy.
+    sys.path.insert(0, str(SOURCE.parent.resolve()))
+    import humanize
+
+    h = humanize
+    now = dt.datetime(2020, 2, 2, 12, 0, tzinfo=dt.UTC)
+    today = dt.date.today()
+    sec, day = dt.timedelta(seconds=1), dt.timedelta(days=1)
+
+    def joined(values: list[str]) -&gt; str:
+        &quot;&quot;&quot;Join with spaces.&quot;&quot;&quot;
+        return &quot; &quot;.join(values)
+
+    cases: list[tuple[str, Callable[[], str]]] = [
+        (&quot;naturaltime 3 s ago&quot;, lambda: h.naturaltime(now - 3 * sec, when=now)),
+        (&quot;naturaltime 1 min ago&quot;, lambda: h.naturaltime(now - 60 * sec, when=now)),
+        (&quot;naturaltime in 3 days&quot;, lambda: h.naturaltime(now + 3 * day, when=now)),
+        (&quot;naturaldelta 1 year 5 days&quot;, lambda: h.naturaldelta(370 * day)),
+        (&quot;naturaldelta 1 year 2 months&quot;, lambda: h.naturaldelta(430 * day)),
+        (&quot;precisedelta 67 s&quot;, lambda: h.precisedelta(67 * sec)),
+        (
+            &quot;precisedelta 2 h 1 ms&quot;,
+            lambda: h.precisedelta(
+                7200 * sec + sec / 1000, minimum_unit=&quot;milliseconds&quot;
+            ),
+        ),
+        (&quot;naturalday today&quot;, lambda: h.naturalday(today)),
+        (&quot;naturalday yesterday&quot;, lambda: h.naturalday(today - day)),
+        (&quot;intword 1 200 000&quot;, lambda: h.intword(1_200_000)),
+        (&quot;intword 2 300 000 000&quot;, lambda: h.intword(2_300_000_000)),
+        (&quot;intcomma 1234567.89&quot;, lambda: h.intcomma(1_234_567.89)),
+        (&quot;ordinal 1-4 male&quot;, lambda: joined([h.ordinal(n) for n in range(1, 5)])),
+        (
+            &quot;ordinal 1-4 female&quot;,
+            lambda: joined([h.ordinal(n, gender=&quot;female&quot;) for n in range(1, 5)]),
+        ),
+        (&quot;apnumber 0 1 5 9&quot;, lambda: joined([h.apnumber(n) for n in (0, 1, 5, 9)])),
+        (
+            &quot;naturalsize 1, 42, 3 MB&quot;,
+            lambda: &quot;, &quot;.join(h.naturalsize(n) for n in (1, 42, 3_000_000)),
+        ),
+    ]
+    english = [run() for _label, run in cases]
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / locale / &quot;LC_MESSAGES&quot;
+        target.mkdir(parents=True)
+        with po_path.open(&quot;rb&quot;) as stream:
+            catalog = read_po(stream)
+        with (target / &quot;humanize.mo&quot;).open(&quot;wb&quot;) as stream:
+            write_mo(stream, catalog)
+        humanize.activate(locale, path=tmp)
+        try:
+            print(f&quot;\nSample output in {locale}, compiled from the .po just checked:&quot;)
+            for (label, run), english_text in zip(cases, english, strict=True):
+                text = run()
+                mark = &quot;   &lt;- same as English&quot; if text == english_text else &quot;&quot;
+                print(f&quot;  {label:30} {text}{mark}&quot;)
+        finally:
+            humanize.deactivate()
+
+
+def main() -&gt; int:
+    &quot;&quot;&quot;Run the check and, on PASS, print the sample output.&quot;&quot;&quot;
+    if len(sys.argv) != 2:
+        print(__doc__)
+        return 2
+    locale = sys.argv[1]
+    if not SOURCE.is_dir():
+        print(&quot;Run this from the root of the humanize repository.&quot;)
+        return 2
+    po_path = SOURCE / &quot;locale&quot; / locale / &quot;LC_MESSAGES&quot; / &quot;humanize.po&quot;
+    if not po_path.is_file():
+        print(f&quot;No catalog at {po_path}.&quot;)
+        return 2
+
+    fails = check(locale, po_path)
+    for line in fails:
+        print(f&quot;FAIL: {line}&quot;)
+    if fails:
+        print(f&quot;\nFAIL: {len(fails)} problem(s) in {po_path}.&quot;)
+        print(&quot;Sample output is printed only after a PASS.&quot;)
+        return 1
+    print(f&quot;PASS: {po_path} has every source string, translated, not fuzzy.&quot;)
+    samples(locale, po_path)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main())
+</pre>
+</body></html>
