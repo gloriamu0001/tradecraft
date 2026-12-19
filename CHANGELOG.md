@@ -4,6 +4,8 @@ All notable changes to tradecraft are listed here. Versions follow [semantic ver
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-19
+
 - `way-of-lauren-tan`: a third example skill built by tradecraft. It writes a skill for a coding agent (a short SKILL.md, with a script where a rule can become a check that fails) the way Lauren Tan (poteto) writes the skills in their pstack plugin, and advises on working with coding agents. Label: tested. Its examples file keeps pstack's MIT license text.
 - README and landing page: a section on the third showcase, with its cover, five slides on how Lauren Tan works, the slides as a PDF, and the same three requests answered by the skill, by Lauren Tan's own pstack skills and by Claude with no skill. The third request ran in a real repository, python-humanize.
 - Build cost: README and the getting-started guide now give about 100 to 150 million tokens for a full build, counting tradecraft's own conversation and its helpers. The earlier wording rested on figures that counted only each helper agent's last call.
