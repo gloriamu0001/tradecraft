@@ -15,19 +15,20 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # way-of-simon-willison predates the current template and fails R1 on
-    # two fixed sections. Remove continue-on-error once it is refreshed.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Check every example skill
+        # way-of-simon-willison predates the current template and fails R1 on
+        # two fixed sections. Remove continue-on-error once it is refreshed;
+        # until then a failure shows as a warning on the run.
+        continue-on-error: true
         run: |
           status=0
           for d in skills/way-of-*/; do
             echo "== $d"
-            python3 skills/tradecraft/scripts/check.py "$d" || status=1
+            python3 skills/tradecraft/scripts/check.py "$d" || { status=1; echo "::warning::$d fails the structure check"; }
           done
           exit $status
