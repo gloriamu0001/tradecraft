@@ -255,7 +255,11 @@ Finish `README.md`, the one page the user reads. It says, in plain words:
 - the limits that change what the user should do;
 - how to install the skill, and how to add a job.
 
-Then run the structure check once more, and answer `eval.md`.
+Then run the structure check once more, and have `eval.md` answered.
+
+## The self-check
+
+An agent that did not build the skill answers `eval.md`, as with the tests: the builder's own answers grade its own work. Give it the build folder with `research/` (the brief, the log, the notes, the evidence table and the test results) and `eval.md`, and ask for each question a yes or no with the file and line that show it. A question the files cannot answer is a no. Fix every no, then ask a fresh agent again about the questions that were no. Write the answers, and who gave them, in the log line for step 5.
 
 ## Install
 

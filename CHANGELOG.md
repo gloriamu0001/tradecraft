@@ -4,6 +4,9 @@ All notable changes to tradecraft are listed here. Versions follow [semantic ver
 
 ## [Unreleased]
 
+- `tradecraft`: at the end of step 5, an agent that did not build the skill answers the self-check (`eval.md`), each answer with the file and line that show it, instead of the builder grading its own work. A question the build folder cannot answer counts as a no.
+- CI: a structure check runs `skills/tradecraft/scripts/check.py` on every example skill on each push and pull request. It currently reports `way-of-simon-willison`, whose two fixed sections predate the template, without failing the run.
+
 ## [0.1.3] - 2026-12-19
 
 - `way-of-lauren-tan`: a third example skill built by tradecraft. It writes a skill for a coding agent (a short SKILL.md, with a script where a rule can become a check that fails) the way Lauren Tan (poteto) writes the skills in their pstack plugin, and advises on working with coding agents. Label: tested. Its examples file keeps pstack's MIT license text.
