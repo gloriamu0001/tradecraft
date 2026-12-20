@@ -1,6 +1,6 @@
 # tradecraft self-check
 
-Answer yes or no before you show the user the hand-over. Fix every no.
+An agent that did not build the skill answers each question yes or no, with the file and line that show it, before the user sees the hand-over. A question the build folder cannot answer is a no. Fix every no.
 
 1. Can you name, for every step, choice and case in the skill, the piece of the expert's work it comes from?
 2. Is every item kept in full something the two unaided runs did not do?
