@@ -1,46 +1,32 @@
-name: A skill gave a bad answer
-description: A way-of skill (or tradecraft itself) answered wrongly, overstated the expert, or did not load when it should have.
-labels: ["bad answer"]
+name: An expert skill gave a bad answer
+description: A way-of-<expert> skill missed the point, invented something about the expert, or handed back a piece you could not use.
+labels: ["bad-answer"]
 body:
-  - type: dropdown
+  - type: input
     id: skill
     attributes:
-      label: Which skill?
-      options:
-        - tradecraft
-        - way-of-simon-willison
-        - way-of-paul-graham
-        - way-of-lauren-tan
-        - another skill built with tradecraft
-    validations:
-      required: true
-  - type: dropdown
-    id: kind
+      label: Skill
+      placeholder: "e.g. way-of-simon-willison"
+    validations: {required: true}
+  - type: input
+    id: assistant
     attributes:
-      label: What went wrong?
-      options:
-        - It said something about the expert that is not true, or more than their work shows
-        - The piece it made was wrong or unusable
-        - It loaded when it should not have, or did not load when it should have
-        - Something else
-    validations:
-      required: true
+      label: App and model
+      placeholder: "e.g. Claude Code with Opus, claude.ai"
+    validations: {required: true}
   - type: textarea
     id: request
     attributes:
-      label: What you asked
-      description: Your request, as you typed it. Leave out anything private.
-    validations:
-      required: true
+      label: Your request
+      description: Remove names, numbers and anything private.
+    validations: {required: true}
   - type: textarea
-    id: answer
+    id: reply
     attributes:
-      label: What it answered
-      description: The part that was wrong, pasted or summarised.
-    validations:
-      required: true
+      label: The reply, or the part that went wrong
+    validations: {required: true}
   - type: textarea
     id: expected
     attributes:
-      label: What you expected, and why
-      description: For a claim about the expert, a link to their own work helps most.
+      label: What a good reply would have done
+    validations: {required: true}
