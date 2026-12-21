@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tradecraft: an AI skill that works the way a named expert works</title>
+<title>tradecraft: an AI skill that does one job the way a particular person does it</title>
 <meta name="description" content="tradecraft is a skill for Claude Code. From a named person's public work, it builds a skill that does one real job the way that person does it, then tests it and labels the result honestly.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gloriamu0001.github.io/tradecraft/">
-<meta property="og:title" content="tradecraft: an AI skill that works the way a named expert works">
-<meta property="og:description" content="From a named person's public work, tradecraft builds a skill that does one real job their way. Every skill is tested against plain AI and labelled honestly.">
+<meta property="og:title" content="tradecraft: an AI skill that does one job the way a particular person does it">
+<meta property="og:description" content="From someone's real work, tradecraft builds a short skill that does one real job their way, and checks it against plain Claude.">
 <meta property="og:image" content="https://gloriamu0001.github.io/tradecraft/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="tradecraft. Build an AI skill that does one job the way a named expert does it. Example: way-of-simon-willison, labelled tested.">
+<meta property="og:image:alt" content="tradecraft. Build an AI skill that does one job the way a particular person does it.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="tradecraft: an AI skill that works the way a named expert works">
-<meta name="twitter:description" content="From a named person's public work, tradecraft builds a skill that does one real job their way. Every skill is tested against plain AI and labelled honestly.">
+<meta name="twitter:title" content="tradecraft: an AI skill that does one job the way a particular person does it">
+<meta name="twitter:description" content="From someone's real work, tradecraft builds a short skill that does one real job their way, and checks it against plain Claude.">
 <meta name="twitter:image" content="https://gloriamu0001.github.io/tradecraft/social-preview.png">
-<meta name="twitter:image:alt" content="tradecraft. Build an AI skill that does one job the way a named expert does it. Example: way-of-simon-willison, labelled tested.">
+<meta name="twitter:image:alt" content="tradecraft. Build an AI skill that does one job the way a particular person does it.">
 <link rel="icon" type="image/png" href="icon.png">
 <style>
   :root {
@@ -127,7 +127,7 @@
   .modes dt { font-weight: 700; }
   .modes dd { margin: .1rem 0 0; color: var(--ink-soft); }
 
-  /* Example: the showcase */
+  /* Job card and verdict (unused) */
   .job { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 2rem; align-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 1.6rem 1.8rem; margin: 2rem 0 1.25rem; }
   .job p { margin: 0; }
   .job .name { font: 700 1.15rem/1.3 var(--mono); margin-bottom: .5rem; }
@@ -226,21 +226,21 @@
     <div class="hero">
       <div>
         <h1>tradecraft</h1>
-        <p class="lede">Build an AI skill that does one job the way a named expert does it.</p>
-        <p class="sub">tradecraft is a skill for Claude Code. It studies a person's public work and builds a new skill from it, named <code>way-of-&lt;expert&gt;</code>. Then it tests that skill and tells you honestly how well it did.</p>
+        <p class="lede">Build an AI skill that does one job the way a particular person does it.</p>
+        <p class="sub">Name someone whose work you want to match: a practitioner, a colleague, your own team. tradecraft studies what they actually do and builds a short skill that does one real job their way, then checks it against plain Claude. It helps most where Claude knows the person least.</p>
         <div class="actions">
           <a class="btn btn-ochre" href="#install">Install in Claude Code</a>
-          <a class="btn btn-line" href="#example">See an example</a>
+          <a class="btn btn-line" href="#results">See the test results</a>
         </div>
       </div>
       <div class="hang">
-        <a href="#example">
+        <a href="#how">
           <div class="tag-wrap">
             <div class="tag">
               <span class="tag-kicker">Built by tradecraft</span>
-              <code class="tag-name">way-of-simon-willison</code>
-              <span class="tag-job">Builds a small one-page web tool for one repeated work task, by prompting an AI model.</span>
-              <span class="stamp">Tested</span>
+              <code class="tag-name">way-of-&lt;name&gt;</code>
+              <span class="tag-job">Does one real job the way that person does it.</span>
+              <span class="stamp">Checked</span>
             </div>
             <svg class="string" viewBox="0 0 32 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 C 2 60, 20 30, 32 0" fill="none" stroke="#B8975A" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
             <span class="pin" aria-hidden="true"></span>
@@ -255,38 +255,38 @@
   <section id="how">
     <div class="wrap how">
       <div class="how-intro">
-        <h2>How a build works</h2>
-        <p>You name the person and answer up to three questions. tradecraft does the rest.</p>
-        <p>The aim is a skill that adds something. So it keeps only what the expert does differently from plain AI, which means the same AI with no skill loaded.</p>
+        <h2>How a build runs</h2>
+        <p>Tell tradecraft whose work and which job, and point it at the work. It asks nothing more unless there is too little material to build from.</p>
+        <p>The aim is a skill that adds something. So it keeps only the concrete choices the person makes that plain Claude would not.</p>
       </div>
       <ol class="steps">
         <li>
-          <h3>Name an expert</h3>
-          <p>Pick a person whose work is public. Name the job you want done their way, or let tradecraft suggest one from their work.</p>
+          <h3>Pick the job</h3>
+          <p>If you named the job, it uses it. Otherwise it picks the job with the most real examples and tells you in a line.</p>
         </li>
         <li>
-          <h3>It studies what they do</h3>
-          <p>It collects the person's public work. What they visibly do counts for more than what they say about how they work.</p>
+          <h3>Note what Claude already does</h3>
+          <p>Before reading, it writes down what plain Claude, and Claude given only the name, would do. If Claude already knows the person well, it builds a shorter skill with only what is missing.</p>
         </li>
         <li>
-          <h3>It keeps only the difference</h3>
-          <p>It checks what plain AI already does. Anything the expert does the same way is left out.</p>
+          <h3>Read the work</h3>
+          <p>It reads the real examples itself, and sets three aside, unread, for the check. What someone does counts for more than what they say about it.</p>
         </li>
         <li>
-          <h3>It writes the skill</h3>
-          <p>A short profile of how the person works, and a step-by-step guide to the job. Every statement about the expert must trace to evidence.</p>
+          <h3>Write the skill</h3>
+          <p>One short skill of concrete moves and a fixed short reply, under 1,500 words. The evidence goes in a separate file.</p>
         </li>
         <li>
-          <h3>Fresh AI agents test it</h3>
-          <p>Every built skill gets three tests. <a href="#verdict">See them in the example below.</a></p>
+          <h3>Check it</h3>
+          <p>One agent traces every move to its source. Then the skill, Claude given only the name, and plain Claude each do the three set-aside jobs, and a blind judge compares them with the real pieces.</p>
         </li>
         <li>
-          <h3>It labels the job honestly</h3>
-          <p>Each job gets one of three labels:</p>
+          <h3>Hand over</h3>
+          <p>It installs the skill and tells you the result in a few lines:</p>
           <ul class="labels">
-            <li class="label l-tested">Tested</li>
-            <li class="label l-caveat">Usable, with named caveats</li>
-            <li class="label l-unproven">Not proven</li>
+            <li class="label l-tested">Beats name only</li>
+            <li class="label l-caveat">No clear gain</li>
+            <li class="label l-unproven">Worse than name only</li>
           </ul>
         </li>
       </ol>
@@ -297,970 +297,35 @@
     <div class="wrap two">
       <div>
         <h2>What you get</h2>
-        <p>A skill named <code>way-of-&lt;expert&gt;</code>, such as <code>way-of-simon-willison</code>. It does one real job the way that person does it. It holds:</p>
+        <p>A skill named <code>way-of-&lt;name&gt;</code> that does one real job the way that person does it. It holds:</p>
         <ul class="plain">
-          <li>a short profile of how the person works</li>
-          <li>a step-by-step guide to the job</li>
-          <li>its test results, and the job's label</li>
+          <li>five to twelve concrete moves about the finished piece</li>
+          <li>a fixed short reply: the piece and a few lines, with no citations</li>
+          <li>a sources file for anyone who asks, and the check's result</li>
         </ul>
       </div>
       <div>
-        <h2>Three ways to use it</h2>
+        <h2>What a build needs</h2>
         <dl class="modes">
-          <div><dt>It does the job for you</dt><dd>Ask for the finished piece.</dd></div>
-          <div><dt>It does the job with you</dt><dd>Work through the steps together.</dd></div>
-          <div><dt>It advises</dt><dd>Do the work yourself and ask it questions as you go.</dd></div>
+          <div><dt>Claude Code</dt><dd>With helper agents allowed, and web access if the work is online.</dd></div>
+          <div><dt>About 1.5 million tokens</dt><dd>Including its check. Each build logs what it really used.</dd></div>
+          <div><dt>Real work to read</dt><dd>Public work, or a folder of the person's files. At least five examples of the job, plus three to set aside.</dd></div>
         </dl>
       </div>
     </div>
   </section>
 
-  <section id="example">
+  <section id="results">
     <div class="wrap">
       <div class="measure">
-        <h2>Example: the way of Simon Willison</h2>
-        <p>tradecraft is the skill you install. It builds new skills. <code>way-of-simon-willison</code> is one skill that tradecraft built, from Simon Willison's public work. It comes with tradecraft, so you can try one before you build your own.</p>
-        <p>Simon Willison did not make, review or endorse this skill. The same holds for any skill you build about a real person.</p>
-      </div>
-
-      <div class="job">
-        <div>
-          <p class="name">way-of-simon-willison</p>
-          <p><strong>The job:</strong> build a small one-page web tool for one repeated work task, by prompting an AI model. The skill hands over the tool and the prompt that built it.</p>
-        </div>
-        <ul class="labels" aria-label="Label"><li class="label l-tested">Tested</li></ul>
-      </div>
-
-      <div class="verdict" id="verdict">
-        <h3>It passed all three tests</h3>
-        <ul>
-          <li><strong>True to the evidence<span class="sr">: passed.</span></strong>Is every statement about him in the evidence?</li>
-          <li><strong>Closer to his real work<span class="sr">: passed.</span></strong>Is its work closer to his real work than plain Claude's?</li>
-          <li><strong>Usable<span class="sr">: passed.</span></strong>Is the finished piece usable?</li>
+        <h2>What the tests showed (December 2026)</h2>
+        <p>Closeness to the person's real work, on pieces the builder never saw: the skill, Claude given only the name, and plain Claude.</p>
+        <ul class="plain">
+          <li><strong>A made-up expert (incident reviews), so nothing could leak:</strong> 12 vs 5 vs 6 of 15. The skill was picked 3 of 3 times.</li>
+          <li><strong>A niche developer's tip posts:</strong> 13 vs 11 vs 6.5 of 15, two judges. The skill was picked 6 of 6 times.</li>
+          <li><strong>A very well-known developer's HTML tools:</strong> 36.5 vs 40 vs 39.5 of 60. No gain, because Claude already knows his work. The skill's messages were the easiest to read.</li>
         </ul>
-      </div>
-
-      <div class="measure">
-        <h3 class="h-big" id="how-he-works">How Simon Willison works</h3>
-        <p>Five slides on how Simon Willison works, drawn from his public work: how he writes, his working steps, his decisions and the bets behind them. The skill's job, building small one-page tools, is one part of that.</p>
-      </div>
-      <div class="deck" role="region" aria-roledescription="carousel" aria-labelledby="how-he-works">
-        <ul class="deck-slides">
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Cover" data-name="Cover"><a href="showcase/slide-1.jpg"><img src="showcase/slide-1.jpg" width="1920" height="1080" loading="lazy" alt="Cover slide. Simon Willison is an independent open-source developer, co-creator of Django and creator of Datasette. His blog has run since 2002. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Style" data-name="Style" hidden><a href="showcase/slide-2.jpg"><img src="showcase/slide-2.jpg" width="1920" height="1080" loading="lazy" alt="Slide 2, style. How he writes up model tests and tool builds: voice, proof on the page, what he never does, and three kinds of post. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Method" data-name="Method" hidden><a href="showcase/slide-3.jpg"><img src="showcase/slide-3.jpg" width="1920" height="1080" loading="lazy" alt="Slide 3, method. His two routines: testing each new AI model on release day, and building tools with coding agents. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Judgment" data-name="Judgment" hidden><a href="showcase/slide-4.jpg"><img src="showcase/slide-4.jpg" width="1920" height="1080" loading="lazy" alt="Slide 4, judgment. How he decides whether a model is good, whether a test means anything, and whether code is ready to share. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Strategy" data-name="Strategy" hidden><a href="showcase/slide-5.jpg"><img src="showcase/slide-5.jpg" width="1920" height="1080" loading="lazy" alt="Slide 5, strategy. The bets behind his choices, and the values that guide them. Full text in the PDF."></a></li>
-        </ul>
-        <div class="deck-nav">
-          <button type="button" class="deck-prev" aria-label="Previous slide">&larr;</button>
-          <span class="deck-count" aria-live="polite">1 / 5: Cover</span>
-          <button type="button" class="deck-next" aria-label="Next slide">&rarr;</button>
-          <a class="deck-pdf" href="showcase/simon-willison-way-of-working.pdf">Download the slides (PDF)</a>
-        </div>
-      </div>
-
-      <div class="measure">
-        <h3 class="h-big" id="three-ways">The same request, three ways</h3>
-        <p>tradecraft's skill gives advice that follows how Simon Willison actually works. It keeps the build prompt to a few plain sentences and gives the AI no role. It decides first whether the tool needs AI at all. It lets the page update as you paste, instead of adding a button. Another expert skill repeats his best-known public ideas. Claude with no skill gives generic advice.</p>
-        <p class="note-defaults">A skill that follows an expert also follows their defaults, such as Simon Willison's plain page style. Ask it to change anything that doesn't suit you.</p>
-        <p>All three ran on Claude Opus. Each answer below is shown in full, word for word. Scroll inside a box to read all of it.</p>
-      </div>
-
-      <div class="tabs" role="tablist" aria-labelledby="three-ways">
-        <button type="button" role="tab" id="tab-r0" aria-controls="panel-r0" aria-selected="true"><span class="n">Request 1</span>General tips for building with AI</button>
-        <button type="button" role="tab" id="tab-r1" aria-controls="panel-r1" aria-selected="false" tabindex="-1"><span class="n">Request 2</span>How to build a one-page tool</button>
-        <button type="button" role="tab" id="tab-r2" aria-controls="panel-r2" aria-selected="false" tabindex="-1"><span class="n">Request 3</span>Build a quote tool</button>
-      </div>
-
-      <div class="panel" role="tabpanel" id="panel-r0" aria-labelledby="tab-r0">
-        <div class="request"><b>The request</b><p>I'm not a programmer, but I want to build small things with AI for my own work (I write online and do consulting). What are your most useful tips for building things with AI?</p></div>
-        <div class="cols">
-          <div class="col us">
-            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-simon-willison</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from tradecraft's skill"><!--md:r0-tradecraft-->
-<p>Here's what I'd tell anyone who isn't a programmer and wants small, useful tools for their own work.</p>
-<p><strong>1. Pick one chore you repeat, and keep the tool to that.</strong> The best first tools are tiny: you paste something in and get something back that's ready to use. For writing and consulting, that could be rough meeting notes turned into a follow-up email draft, a draft checked against your style rules, or tracked hours turned into an invoice table. Those are my own examples, not a list you have to follow. If a tool tries to do three jobs, it usually does none of them well.</p>
-<p><strong>2. Ask for a one-page web tool.</strong> Ask the AI for "one HTML file I can download." It's a single file that opens in your browser with nothing to install, and it keeps working when the chat app is down. Save it on your own computer rather than relying on the copy inside the chat.</p>
-<p><strong>3. Ask the way you'd say it out loud.</strong> Use a few sentences: what you paste in, what the page shows, and the exact label of each button. Here's an example I wrote:</p>
-<blockquote><p>Build a tool where I paste in my rough meeting notes and it shows them as a tidy bullet list below, with a "Copy" button whose label changes to "Copied". No React, one HTML file I can download.</p></blockquote>
-<p>You don't need a long spec, numbered rules, or "You are an expert…" at the start.</p>
-<p><strong>4. Paste a real example.</strong> Include one real sample of your input, with private names changed. It works better than any description you could write.</p>
-<p><strong>5. If you're not sure it can be done, ask before it builds.</strong> "Is this feasible? What are the options? Don't write code yet." Then pick one and say "build it."</p>
-<p><strong>6. Try it on your real example before you trust it.</strong> It isn't working until you've run it.</p>
-<p><strong>7. Fix one thing at a time.</strong> Send short follow-ups, one change each. When something breaks, paste the exact error message or the wrong output. Don't describe it. If two fixes fail, stop patching. Ask it to explain how the code works now, ask for a fresh rewrite, or paste the whole file into a different AI.</p>
-<p><strong>8. Cut what you didn't ask for.</strong> AI tends to add settings panels and extra features. Ask it to remove them. Simpler tools break less.</p>
-<p><strong>9. Use AI inside the tool only when the task needs judgement.</strong> Reformatting, counting and extracting work better with plain rules and no AI. For summarising or rewording, the easiest option is a page that combines your text with a ready-made prompt. You click Copy and paste the result into ChatGPT or Claude, so you don't need an API key (a paid account with an AI provider that lets a tool use the AI directly). Keep that prompt visible and editable on the page. To improve it, paste one bad result and say what was wrong with it.</p>
-<p><strong>10. Keep your prompts.</strong> Save the prompt and follow-ups that built each tool next to the file. To change a tool later, give the AI the file plus your change in a sentence or two.</p>
-<p><strong>11. Know where "good enough" stops.</strong> For low-stakes tools that only you use, "it visibly works" is fine. If clients will rely on it, or money or confidential client material goes through it, have someone who reads code look at it. Also check whether your client agreements allow pasting their material into an AI at all.</p>
-<p>If you tell me one chore you repeat, with a real example, I'll build the tool and give you the prompts that made it.</p>
-<p>Ask me why, and I'll show what Simon Willison's work shows behind any point.</p>
-<!--/md--></div>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Another expert skill</h4><p>A different skill based on Simon Willison</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from another expert skill"><!--md:r0-other-->
-<p><em>This is a perspective distilled from Simon Willison's public words and actions. It isn't the man himself.</em></p>
-<p>Here's what I'd tell someone in your position, roughly in order of how much it matters.</p>
-<p><strong>1. Start with tiny, single-page tools that only affect you.</strong> Most of what I build with AI is small throwaway utilities. I built about 110 of them in 2025, and plenty are a single HTML page that runs in the browser. Examples would be a word counter that flags your filler phrases, a tool that turns a client call transcript into a tidy summary template, or a headline length checker. If it breaks, nobody gets hurt. My rule is "For low stakes projects and prototypes why not just let it rip?" From memory: ask for "a single HTML file, no build step, no server." That keeps things simple enough that you never have to install anything.</p>
-<p><strong>2. Build the thing you think isn't worth building.</strong> Code is so cheap now that the old maths is wrong. Whenever your instinct says "don't build that, it's not worth the time," send the prompt anyway. The worst case is five minutes lost.</p>
-<p><strong>3. Judge the output, not the code.</strong> You can't read the code, and that's fine. You can check whether it works. Run it on real inputs and compare the result with what you'd get by hand. Ask the AI to show you it working with a few examples. I want proof, not prose. Also, these tools multiply what you already know. You're an expert in writing and consulting, so build tools whose output you can judge in those areas.</p>
-<p>Even experts get caught out. In 2024 I filed a bug report against GitHub, and it turned out Claude had written the wrong code in my own tests. Python and SQLite are my bread and butter. I said at the time: "I should know better than most people that you have to check everything these things do, and it had caught me out."</p>
-<p><strong>4. Draw a hard line at other people's data.</strong> Client information, payments, logins and anything shared with other people is where you stop vibe coding. Either learn enough to answer for it or hire someone. I said it in 2026: "I can plumb my house if I watch enough YouTube videos on plumbing. I would rather hire a plumber."</p>
-<p><strong>5. Watch out for the lethal trifecta.</strong> Sooner or later you'll be tempted to connect an AI assistant to your email or client files. Danger comes when one system has three things at once:</p>
-<ul><li><strong>Private data</strong>: your inbox, your files.</li><li><strong>Untrusted content</strong>: emails or web pages from strangers.</li><li><strong>A way to send data out</strong>: replying, posting, fetching links.</li></ul>
-<p>A stranger can hide instructions in an email, and the AI may follow them. No filter reliably stops that, and in security 95% is a failing grade. If you set something like this up, take away one of the three.</p>
-<p><strong>6. Don't let it speak for you.</strong> You write online, so this one is yours. My policy is that if text expresses opinions or uses "I," then I wrote it. AI can tidy up, summarise or draft documentation. It shouldn't invent your opinions or your reasons. Passing on unreviewed AI output to readers or clients is rude, and your credibility is the asset you can't rebuild cheaply.</p>
-<p><strong>7. Write down what worked.</strong> Every time a prompt produces something useful, save it, ideally in a short public post. My write-ups of things I've learned mostly take under 10 minutes. After a year you'll have your own library of recipes that you, your readers and future AI tools can reuse. As a writer, you'll also find these posts make good content.</p>
-<p><strong>A caveat about me:</strong> I've been programming for over 25 years, and my prompts lean on that heavily. I can often tell from the feel of something that it's wrong before I could tell you why. You won't have that instinct yet, so be more suspicious than I am. Some critics argue my "expertise amplifies" framing blames users for the tools' failures. They have a point. If something keeps going wrong, it may be the tool and not you.</p>
-<!--/md--></div>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from Claude with no skill"><!--md:r0-plain-->
-<p>Here's what tends to matter most for non-programmers building tools for their own work:</p>
-<h5>Start with the right kind of project</h5>
-<ul><li><strong>Automate something you already do by hand.</strong> The best first projects come from your own annoyances: reformatting drafts, turning client notes into a summary template, tracking invoices, pulling quotes from transcripts. You already know what "correct" looks like, so you can tell when the AI gets it wrong.</li><li><strong>Start embarrassingly small.</strong> "A page where I paste a transcript and get the 5 best pull quotes" beats "a full client portal." Get one small thing working, then add to it.</li><li><strong>Prefer things that run on your own computer or in one web page.</strong> A single HTML file you open in your browser, or a small script, has no servers, logins, or monthly bills. Things that handle client data online, take payments, or need user accounts are where non-programmers get into trouble. Put those off until later, or get help with them.</li></ul>
-<h5>Describe what you want like a client brief</h5>
-<p>You already write briefs for a living, and the same skill applies here:</p>
-<ul><li><strong>Say what goes in and what comes out.</strong> For example: "I'll paste a messy Zoom transcript. I want a table with columns for speaker, topic, and any action items with dates."</li><li><strong>Give a real example.</strong> Paste an actual sample input (with private details removed) and show what a good result would look like. This helps more than anything else.</li><li><strong>Say who it's for and how you'll use it.</strong> "Just me, on my Mac, a few times a week" leads to a much simpler build than "my clients will use this."</li><li><strong>Ask the AI to ask <em>you</em> questions first.</strong> "Before building anything, ask me whatever you need to know." This catches misunderstandings early.</li></ul>
-<h5>Work in small loops</h5>
-<ul><li><strong>Build one step at a time, and test after each.</strong> Don't ask for ten features at once. Add one, try it, then move on.</li><li><strong>When something breaks, paste the exact error message</strong> or describe exactly what happened ("I clicked Save and nothing happened"). "It doesn't work" gives the AI nothing to go on.</li><li><strong>If it keeps going in circles, start a fresh conversation.</strong> Write a short summary of what works and what doesn't, and begin again. Long, tangled conversations make the AI worse.</li><li><strong>Keep copies of working versions.</strong> Before a big change, save a copy (<code>tool-v3-working.html</code>). Then you can always go back.</li></ul>
-<h5>Stay in control</h5>
-<ul><li><strong>Ask it to explain in plain English.</strong> "What does this do, step by step? What could go wrong?" You don't have to understand the code, but you should understand what it does.</li><li><strong>Be careful with anything that deletes, sends, or publishes.</strong> Test on copies of your files. Have it show you a preview before it emails anyone or overwrites anything.</li><li><strong>Watch your private data.</strong> Don't paste client confidential info, passwords, or API keys into tools carelessly, and don't let a tool you built upload client data anywhere unless you understand where it goes.</li><li><strong>Check the output, especially facts.</strong> For writing work, AI can confidently invent quotes, stats, and sources. Use it for structure and drafting, and verify anything factual yourself.</li></ul>
-<h5>Ideas that suit your work</h5>
-<ul><li>A <strong>"voice checker"</strong>: paste a draft and get it flagged against your own style rules (banned words, sentence length, your usual tone).</li><li>A <strong>transcript-to-deliverable tool</strong>: client call notes become a formatted summary and next steps in your template.</li><li>A <strong>content repurposer</strong>: one long post becomes a newsletter blurb, social posts, and an outline, all in your format.</li><li>A <strong>simple tracker</strong>: one page for clients, invoices, or article pitches that saves to a file on your computer.</li><li>A <strong>proposal generator</strong>: fill in a few fields and get a draft proposal built from your past best ones.</li></ul>
-<h5>The mindset that helps most</h5>
-<p>Think of the AI as a fast, eager contractor who never gets tired but sometimes misunderstands you. Your job is to be a clear client: say what you want, check the work, and give specific feedback. You don't need to learn to program, but over time you'll pick up enough vocabulary to steer better, and that comes naturally from doing it.</p>
-<p>If you'd like, tell me one repetitive task from your writing or consulting work and I can help you build a first version right here.</p>
-<!--/md--></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel" role="tabpanel" id="panel-r1" aria-labelledby="tab-r1">
-        <div class="request"><b>The request</b><p>How should I go about building a small one-page web tool, with AI's help, for a task I repeat every week? I don't have a specific task picked yet; I want to understand the process. Walk me through it step by step.</p></div>
-        <div class="cols">
-          <div class="col us">
-            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-simon-willison</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from tradecraft's skill"><!--md:r1-tradecraft-->
-<p>Here's the process from start to finish. You don't need a task picked yet. Step 1 helps you choose one.</p>
-<h5>1. Pick one narrow chore</h5>
-<p>Choose a weekly task where you copy something, tidy or change it, and paste it somewhere else. Then describe it in one sentence: <strong>what I put in, what the page shows, and where the result goes next.</strong> Keep it to that one job. If you want a second job done too, make it a second tool later.</p>
-<h5>2. Get a real example</h5>
-<p>Copy a real sample of what you start with, and if you can, what you want to end up with. Change any private names. A real sample tells the AI more than a page of description would.</p>
-<h5>3. Decide whether it needs AI at all</h5>
-<ul><li><strong>The job follows rules</strong> (reformatting, pulling things out, counting, matching patterns): use plain code and no AI. This is usually the best choice, because it's free, fast and gives the same answer every time.</li><li><strong>The job needs judgement about wording</strong> (summarising, rewording) <strong>and you have an API key:</strong> the page can send your text straight to the AI provider using your key.</li><li><strong>It needs judgement but you have no key:</strong> the page combines a ready-made prompt with your input and gives you a copy button, so you can paste the whole thing into your usual chat app.</li></ul>
-<h5>4. Write the build prompt: a few plain sentences</h5>
-<p>Start with "Build a tool where I…". Say what you paste in, what appears, and the exact label of each button. Paste your sample underneath. For a chat app, add "no react, one HTML file I can download." Don't give the AI a role, a numbered list of requirements or instructions on how to write the code. Aim for under 100 words of your own. Here's an example I wrote:</p>
-<blockquote><p>Build a tool where I paste in a list of meeting notes and it shows just the action items, one per line, with the owner's name first. A "Copy" button copies them and changes to "Copied" for 1.5 seconds. No react, one HTML file I can download. Example input: …</p></blockquote>
-<p>If you're not sure the job is even possible in a browser, first ask "What are my options for this? Don't write any code yet." Then pick one and say "build."</p>
-<h5>5. Add a few standing style lines (optional)</h5>
-<p>Put these in the chat app's custom instructions:</p>
-<ul><li>one file</li><li>inputs use 16px text</li><li>Helvetica font</li><li>works on a phone</li></ul>
-<p>These are my suggested defaults, not requirements.</p>
-<h5>6. Live update or a button?</h5>
-<p>If the page works out the result itself, have it update as you paste, with no "Convert" button. Only use a button when each run calls an AI model or another online service.</p>
-<h5>7. Test it on your real sample</h5>
-<p>Don't assume it works. Paste in your example and compare the output with what you need, line by line.</p>
-<h5>8. Fix it with short follow-ups</h5>
-<p>Make one change per message, in a line or two. If something breaks, paste the error message or the wrong output itself. Ask the AI to remove buttons, options and text you won't use. If two attempts to fix the same problem fail, stop patching. Either ask the AI to explain how the code works now, or paste the whole file into a different AI model, or ask for a fresh rewrite.</p>
-<h5>9. If the tool uses AI while it runs</h5>
-<ul><li>Keep the prompt it sends short: start with the task, then say what the answer should contain and in what format.</li><li>Put that prompt in an editable box on the page, with a "Reset" link back to the original.</li><li>Improve it by describing one bad output at a time.</li><li>Keep any example in the prompt generic, or the AI may copy it into its answers.</li><li>Never put an API key in the page address.</li></ul>
-<h5>10. Save it, and save the prompts with it</h5>
-<p>Download the HTML file. Keep it on your computer or put it on simple hosting of your own, so it still works when the chat app is down. Save the build prompt and every follow-up, in order, next to the file. To change the tool later, give the AI the current file plus one line describing the change.</p>
-<h5>11. Decide how much to trust it</h5>
-<p>If only you use it and little is at stake, "it visibly works" is good enough. If colleagues will rely on it, or money or private data go through it, have someone who can read code review it. If the page displays HTML or Markdown that you paste in, ask the AI whether that content could run code on the page.</p>
-<p>Once you've picked a chore, send me a real example and I can write the build prompt or build the tool with you.</p>
-<p>Ask me why, and I'll show what Simon Willison's work shows behind any point.</p>
-<!--/md--></div>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Another expert skill</h4><p>A different skill based on Simon Willison</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from another expert skill"><!--md:r1-other-->
-<p>What follows is a perspective drawn from Simon Willison's public words and actions. It is not the man himself.</p>
-<p>This is my favourite kind of project. In 2025 I built 110 of these on tools.simonwillison.net, mostly with AI help. Almost every one links to the prompts and transcripts I used to build it. Most of the practical tips below come from memory of my own write-ups on building HTML tools, not from this material.</p>
-<h5>Step 0: Choose the format before the task</h5>
-<p>Make it one HTML file, with the HTML, CSS and JavaScript all inside it. No React, no build step, no server. You can open it from your desktop, email it to yourself or host it for free. Most importantly, a model can write the whole thing in one go and you can paste the whole thing back in to change it.</p>
-<h5>Step 1: Pick the chore, and capture a real example</h5>
-<p>Good first candidates are chores where you:</p>
-<ul><li>copy something from one place, reshape it and paste it somewhere else</li><li>start from text, a CSV, a spreadsheet you pasted, or a file</li><li>can check the result by looking at it</li></ul>
-<p>Bad first candidates are anything that logs into a service for you, handles other people's data, or sends things out.</p>
-<p>The next time you do the chore, save a <strong>real example input and the output you actually produced</strong>. That pair becomes your spec and your test. It's the most important step, and the one people skip.</p>
-<h5>Step 2: Write a specific prompt</h5>
-<p>Context is king, so tell it exactly what you want:</p>
-<blockquote><p>Build a single HTML file with inline CSS and JavaScript, no React, no build step. It should have a textarea where I paste [X], and it should produce [Y] with a "copy to clipboard" button. Here is a real input: … Here is the exact output I expect for it: …</p></blockquote>
-<h5>Step 3: Prototype somewhere the code runs</h5>
-<p>Use Claude Artifacts, ChatGPT Canvas or a coding agent. You want to see it working within minutes, not read code in a chat window.</p>
-<h5>Step 4: Test it yourself</h5>
-<p>The one thing you absolutely cannot outsource to the machine is testing that the code actually works. Paste in your real example and compare the output character by character. Then try the awkward cases: empty input, odd characters, that one week when the data looked different. Ask it to add a "load example" button so checking again takes one click. If there's real logic involved, like dates or totals, tell it "use red/green TDD" and have it write a few checks that run when the page loads.</p>
-<h5>Step 5: Iterate</h5>
-<p>Building it is a conversation. Ask for one change at a time. If a chat goes in circles, start a new one, paste in the current file and describe the next change. That works better than arguing for 20 turns.</p>
-<h5>Step 6: Add the touches that make it nice to use</h5>
-<ul><li>Paste in, copy out.</li><li>Remember settings in <code>localStorage</code>, or put them in the URL so you can bookmark a configured version.</li><li>Read files with a file input so your data never leaves your browser.</li><li>If you need a library, load it from a CDN.</li></ul>
-<h5>Step 7: Check the stakes</h5>
-<p>If the tool only shows output from what you paste in, it's low stakes, so let it rip. The picture changes if it starts calling an API with private data, fetching content from elsewhere, or sending results out. Having all three at once is what I call the lethal trifecta: private data, untrusted content, and external communication. Remove one of them. Never put an API key in a page you host publicly.</p>
-<h5>Step 8: Host it and keep the prompt</h5>
-<p>Opening the file locally is fine. GitHub Pages is free if you want a URL. Save the prompt or transcript next to the file. Future you will want it.</p>
-<h5>Step 9: Use it for real for a few weeks</h5>
-<p>I trust software that somebody has actually used. Run it on the real chore three or four times and fix the rough edges that show up. If colleagues want it, you're the one who answers for it. Handing over something you haven't checked is rude.</p>
-<h5>Step 10: Write it up and keep it</h5>
-<p>A few sentences is enough: what it does, the prompt, and what went wrong. My TILs mostly took under 10 minutes. These write-ups add up over time. When you build tool number two, paste tool number one into the prompt as a starting point, and you'll get there much faster.</p>
-<p>One caveat about my own advice: my prompts lean on 25+ years of coding experience, so I can spot nonsense in the code. If you can't read the code, your safety net is the real example from Step 1 and keeping the stakes low. For a weekly personal chore, that's enough.</p>
-<!--/md--></div>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from Claude with no skill"><!--md:r1-plain-->
-<h5>Building a small one-page tool with AI</h5>
-<p>The aim is <strong>one HTML file</strong> you can open in a browser. It has no server, no install step and no accounts. Most weekly chores fit that shape: you paste something in, the tool transforms it, and you copy the result out.</p>
-<h6>Step 1: Pick the task</h6>
-<p>Over the next week, notice what you do that is:</p>
-<ul><li><strong>Repetitive and rule-based.</strong> Examples: reformatting a spreadsheet export, writing a status email from notes, splitting a bill, cleaning up a list, turning a CSV into a summary.</li><li><strong>Text or data in, text or data out.</strong> These are the easiest to build.</li><li><strong>Annoying, but low-stakes.</strong> For a first tool, skip anything where a silent mistake would cost money or embarrass you.</li></ul>
-<p>A good test: if you could write the steps on an index card ("take column B, drop blank rows, total by name, format as a table"), the task is a good candidate.</p>
-<h6>Step 2: Write the spec before you prompt</h6>
-<p>Spend 10 minutes writing down four things:</p>
-<ol><li><strong>Input:</strong> what you paste or upload. Save a <strong>real example</strong>, with sensitive details changed if needed.</li><li><strong>Output:</strong> exactly what you want back. Write out an example by hand.</li><li><strong>Rules:</strong> the steps you currently do in your head, including edge cases ("if a name appears twice, merge them").</li><li><strong>What it doesn't need to do.</strong> This keeps the AI from overbuilding.</li></ol>
-<p>The example input and hand-written output matter more than anything else here. With concrete examples, the AI gets it right on the first try far more often than with descriptions.</p>
-<h6>Step 3: Ask for a single self-contained file</h6>
-<p>A prompt along these lines works well:</p>
-<blockquote><p>Build a single self-contained HTML file (inline CSS and JavaScript, no external libraries or build step) that does the following: [spec]. Here's a sample input: [paste]. Here's the output I expect for it: [paste]. Include a "Copy result" button. Keep the design simple and clean.</p></blockquote>
-<p>Useful extras to ask for:</p>
-<ul><li>"Save my last input/settings in localStorage so they're there next week."</li><li>"Show a clear error message if the input doesn't look right."</li><li>"Process everything locally in the browser; don't send data anywhere."</li></ul>
-<h6>Step 4: Run it and test with real data</h6>
-<ul><li>Save the code as <code>my-tool.html</code> and double-click it to open it in your browser.</li><li>Paste your real example in and <strong>check the output line by line against your hand-written version</strong>.</li><li>Then try awkward inputs: an empty field, extra blank lines, an unusually long entry, last month's odd case.</li></ul>
-<h6>Step 5: Iterate in small steps</h6>
-<p>Ask for one change at a time and be specific:</p>
-<ul><li>Weak: "It's broken."</li><li>Strong: "When the input has a trailing blank line, the total shows NaN. Expected: ignore blank lines." Paste the input that caused it.</li></ul>
-<p>If something in the browser looks wrong, open the developer console (right-click → Inspect → Console) and paste any red error text to the AI. That usually leads straight to the fix.</p>
-<p>When you're happy with it, ask for the <strong>complete updated file</strong> rather than fragments, so you always have one working copy.</p>
-<h6>Step 6: Make it easy to reach</h6>
-<ul><li>Keep it in a dedicated folder, such as <code>~/Tools/</code>, and bookmark the file in your browser.</li><li>Keep old versions (<code>my-tool-v1.html</code>, <code>v2</code>…) or put the folder in git so you can roll back.</li><li>Optionally, free static hosts like GitHub Pages or Netlify Drop let you open it from any device. Only do this if the tool doesn't embed anything private. Your data is still processed only in the browser, but the code itself becomes public.</li></ul>
-<h6>Step 7: Use it for real and refine</h6>
-<p>Use it for 2–3 weeks. Keep a short note of every time you had to fix the output by hand. Each fix is a feature request for your next round with the AI. Stop when the manual fixes stop.</p>
-<h6>Pitfalls to avoid</h6>
-<ul><li><strong>Scope creep.</strong> "While we're at it, add charts, login, and a database" turns a 1-hour tool into a project. Stay with one file and one job.</li><li><strong>Trusting it blindly.</strong> Re-check the output against your old method for the first few weeks.</li><li><strong>Sensitive data in prompts.</strong> Use made-up sample data when you talk to the AI. The finished tool can then handle the real data locally.</li><li><strong>Tasks that need live data.</strong> If the tool has to pull from your email, a bank, or an API, it's no longer a simple one-page tool. That's doable, but it's a different, more involved process.</li></ul>
-<hr>
-<p>When you've picked a task, tell me what goes in and what should come out, with an example if you can. I can write the first version with you here, save it as an HTML file in this folder, and we can go from there.</p>
-<!--/md--></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel" role="tabpanel" id="panel-r2" aria-labelledby="tab-r2">
-        <div class="request"><b>The request</b><p>I'm a freelance consultant and I send two or three quotes a week. Right now I copy an old Word file and redo the sums by hand, and I've made mistakes. Please build me a simple one-page tool for making quotes: I enter line items with hours and rates, a discount and VAT, and I get a clean quote I can print or save as a PDF. It should remember my company details and usual rates for next time. Save the tool in this folder.</p></div>
-        <p>Only tradecraft's skill and Claude with no skill got this request. Each one built a tool. Open each tool to try it.</p>
-        <div class="cols two-up">
-          <div class="col us">
-            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-simon-willison</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 3: reply from tradecraft's skill"><!--md:r2-tradecraft-->
-<p>I've built the quote tool and saved it in this folder as <strong><code>quote-maker.html</code></strong>. You type in your line items and the quote below updates as you go, with the sums done for you; one button prints it or saves it as a PDF. Double-click the file to open it in your browser. To save a PDF, click <strong>Print or save as PDF</strong> and pick "Save as PDF" as the printer.</p>
-<p>The prompts that built it are in <strong><code>quote-maker-prompts.md</code></strong>. To change the tool later, give an AI chat app the HTML file and describe the change in a line or two.</p>
-<p><strong>What I tested:</strong> I ran it in Chrome on a sample I made up: 6 h + 14.5 h at 95, 2 h at 120, 10% discount and 20% VAT. It gave £2,187.50 before the discount and £2,362.50 total, which is correct. Your details were still there after a reload, and the quote fits on one A4 page. I also checked it at phone width and with storage blocked. I haven't tried a real phone, Safari or Firefox, or a decimal comma typed as "14,5". Check the totals on your first couple of real quotes before you send them.</p>
-<p><strong>Messages on the page:</strong> I checked 10 of them. Two were misleading and I've fixed both. Building and testing also turned up 4 faults, all fixed.</p>
-<p><strong>Choices:</strong></p>
-<ul><li><strong>No AI inside the tool.</strong> It's plain arithmetic, done in whole pennies so rounding doesn't drift.</li><li><strong>Your details are saved in this browser,</strong> because you asked for it to remember them. If you clear your browser data or switch browsers, you'll need to enter them again.</li><li><strong>Discount, then VAT:</strong> the discount is a percentage off the subtotal, and VAT goes on the discounted amount.</li><li><strong>Warnings for gaps:</strong> a line with no hours or no rate is flagged in red on the form, so a £0 line can't slip through.</li></ul>
-<p><strong>Left out for now (say the word and I'll add any):</strong></p>
-<ul><li>A fixed-amount discount</li><li>Automatic quote numbering</li><li>Saving past quotes</li><li>A logo</li><li>A "valid until" date</li></ul>
-<p>Ask me why, and I'll show what Simon Willison's work shows behind any point.</p>
-<!--/md--></div>
-            <a class="open-tool" href="examples/quote-tool-tradecraft.html">Open the tool<span class="sr"> built by tradecraft's skill</span></a>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 3: reply from Claude with no skill"><!--md:r2-plain-->
-<p>I've built the quote tool and saved it in this folder as <strong><code>quote-maker.html</code></strong>. Double-click it to open it in your browser. It's a single file and doesn't need internet or any installation.</p>
-<p><strong>How to use it</strong></p>
-<ol><li><strong>First time:</strong> the "My company details &amp; usual rates" panel opens automatically. Fill in your name, address, VAT number and bank details, and add your usual hourly rates, like "Strategy €95" or "Workshop €120". You can also add a logo and set your currency, default VAT rate, how many days a quote stays valid, and standard terms that print on every quote.</li><li><strong>Each quote:</strong> enter the client and subject. To add a line item, click one of your saved-rate buttons (e.g. "+ Strategy · €95.00/h") and type the hours. You can also add a blank line with your own description and rate. Then set a discount (percentage or fixed amount) and VAT.</li><li><strong>Print / Save as PDF:</strong> only the quote prints, without the editing panel. When saving a PDF, the suggested file name is the quote number and client name, e.g. "Quote Q-2026-001 Big Client BV".</li><li><strong>New quote:</strong> clears the current quote and gives it the next number (Q-2026-001, -002, …). Your company details and rates stay. If you change a quote number by hand, numbering carries on from there.</li></ol>
-<p><strong>Avoiding sum mistakes:</strong> all amounts are worked out in whole cents, so you won't get rounding errors like 0.1 + 0.2. The quote is updated as you type.</p>
-<p><strong>Testing:</strong> I tested it in Chrome with a sample quote:</p>
-<ul><li>12.5 h × €95 plus 3 h × €120, with a 10% discount and 21% VAT, came to <strong>€1,685.23</strong>. That matches the total worked out by hand.</li><li>Your details and the current quote were still there after reloading the page.</li><li>The quote number went up correctly when starting a new quote.</li><li>The PDF came out as a clean one-page A4 quote.</li></ul>
-<p>I haven't tested it in Safari or Firefox.</p>
-<p><strong>Things to know</strong></p>
-<ul><li><strong>Your details are saved only in this browser on this computer.</strong> Clearing browser data, switching browsers or moving the HTML file will lose them. Use <strong>Download backup</strong> in the settings panel to save a backup file, and <strong>Restore from backup…</strong> to load it again.</li><li>It keeps only the quote you're currently working on. Your saved PDFs are your record of past quotes.</li><li>The default VAT rate is set to 21% and the currency to EUR. Change these once in the settings panel if yours are different.</li><li>The column is called "Hours". For a fixed-price item, enter 1 hour and put the full price as the rate.</li></ul>
-<!--/md--></div>
-            <a class="open-tool" href="examples/quote-tool-plain.html">Open the tool<span class="sr"> built by Claude with no skill</span></a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="example-paul-graham">
-    <div class="wrap">
-      <div class="measure">
-        <h2>Second example: the way of Paul Graham</h2>
-        <p><code>way-of-paul-graham</code> is a second skill that tradecraft built, from Paul Graham's public work: 172 of his Hacker News replies to specific startups, 23 essays in which he judges a named startup, his stated method, first-hand accounts by founders and partners, and criticism with his own admitted misses.</p>
-        <p>Paul Graham did not make, review or endorse this skill.</p>
-      </div>
-
-      <div class="job">
-        <div>
-          <p class="name">way-of-paul-graham</p>
-          <p><strong>The job:</strong> judge a young startup (an idea, a product or page, or an application) and write its founders a few plain sentences: where it stands or what is wrong, and the one thing to do next.</p>
-        </div>
-        <ul class="labels" aria-label="Label"><li class="label l-unproven">Not proven</li></ul>
-      </div>
-
-      <div class="verdict mixed" id="verdict-paul-graham">
-        <h3>It passed two of the three tests</h3>
-        <ul>
-          <li><strong>True to the evidence<span class="sr">: passed.</span></strong>About 1 sentence in 43 about him went beyond the evidence.</li>
-          <li class="no"><strong>Closer to his real work<span class="sr">: not passed.</span></strong>On five of his real replies, plain Claude came a little closer. He wrote a few blunt lines; both answers ran long.</li>
-          <li><strong>Usable<span class="sr">: passed.</span></strong>After one fix, a judge would use its reply in all three tasks after a small edit.</li>
-        </ul>
-      </div>
-
-      <div class="measure">
-        <h3 class="h-big" id="how-pg-works">How Paul Graham judges a startup</h3>
-        <p>Five slides on how Paul Graham judges very young startups and advises their founders, drawn from his public work: how his replies read, his working steps, his decisions and the bets behind them.</p>
-      </div>
-      <div class="deck" role="region" aria-roledescription="carousel" aria-labelledby="how-pg-works">
-        <ul class="deck-slides">
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Cover" data-name="Cover"><a href="showcase/paul-graham-slide-1.jpg"><img src="showcase/paul-graham-slide-1.jpg" width="1920" height="1080" loading="lazy" alt="Cover slide. Paul Graham co-founded Y Combinator and for years judged specific startups in short Hacker News replies and in essays. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Style" data-name="Style" hidden><a href="showcase/paul-graham-slide-2.jpg"><img src="showcase/paul-graham-slide-2.jpg" width="1920" height="1080" loading="lazy" alt="Slide 2, style. A few plain sentences, one fault, one action: his voice, the action, what he never does, and three kinds of reply. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Method" data-name="Method" hidden><a href="showcase/paul-graham-slide-3.jpg"><img src="showcase/paul-graham-slide-3.jpg" width="1920" height="1080" loading="lazy" alt="Slide 3, method. Use it first, weigh people and idea apart, pick one problem: feedback on a product, and a founder's decision. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Judgment" data-name="Judgment" hidden><a href="showcase/paul-graham-slide-4.jpg"><img src="showcase/paul-graham-slide-4.jpg" width="1920" height="1080" loading="lazy" alt="Slide 4, judgment. How he decides about an idea, about the founders, and about how hard to push. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Strategy" data-name="Strategy" hidden><a href="showcase/paul-graham-slide-5.jpg"><img src="showcase/paul-graham-slide-5.jpg" width="1920" height="1080" loading="lazy" alt="Slide 5, strategy. This early, the founders are the evidence: the bets behind his choices, and the values that guide them. Full text in the PDF."></a></li>
-        </ul>
-        <div class="deck-nav">
-          <button type="button" class="deck-prev" aria-label="Previous slide">&larr;</button>
-          <span class="deck-count" aria-live="polite">1 / 5: Cover</span>
-          <button type="button" class="deck-next" aria-label="Next slide">&rarr;</button>
-          <a class="deck-pdf" href="showcase/paul-graham-way-of-working.pdf">Download the slides (PDF)</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="example-lauren-tan">
-    <div class="wrap">
-      <div class="measure">
-        <h2>Third example: the way of Lauren Tan</h2>
-        <p><code>way-of-lauren-tan</code> is a third skill that tradecraft built, from Lauren Tan's (poteto's) public work: the 57 skills and 22 playbooks of their open-source pstack plugin and its 173 commits by them, their articles on it, and their talks.</p>
-        <p>Lauren Tan did not make, review or endorse this skill.</p>
-      </div>
-
-      <div class="job">
-        <div>
-          <p class="name">way-of-lauren-tan</p>
-          <p><strong>The job:</strong> write a skill for a coding agent, for one engineering task the agent keeps getting wrong: a short SKILL.md, with a script where a rule can become a check that fails. It also advises on working with coding agents.</p>
-        </div>
-        <ul class="labels" aria-label="Label"><li class="label l-tested">Tested</li></ul>
-      </div>
-
-      <div class="verdict" id="verdict-lauren-tan">
-        <h3>It passed all three tests</h3>
-        <ul>
-          <li><strong>True to the evidence<span class="sr">: passed.</span></strong>Two checkers found no sentence about them that went beyond the evidence.</li>
-          <li><strong>Closer to their real work<span class="sr">: passed.</span></strong>On three real pstack skills set aside from the research, both blind judges put it closer than plain Claude: 21 to 15 and 22 to 14, out of 36.</li>
-          <li><strong>Usable<span class="sr">: passed.</span></strong>After one fix round, a judge would use its skill in all three tasks, with no serious fault.</li>
-        </ul>
-      </div>
-
-      <div class="measure">
-        <h3 class="h-big" id="how-lt-works">How Lauren Tan works</h3>
-        <p>Five slides on how Lauren Tan works with coding agents, drawn from their public work: how their skills read, their working steps, their decisions and the bets behind them. The skill's job, writing a skill for an agent, is one part of that.</p>
-      </div>
-      <div class="deck" role="region" aria-roledescription="carousel" aria-labelledby="how-lt-works">
-        <ul class="deck-slides">
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Cover" data-name="Cover"><a href="showcase/lauren-tan-slide-1.jpg"><img src="showcase/lauren-tan-slide-1.jpg" width="1920" height="1080" loading="lazy" alt="Cover slide. Lauren Tan, known as poteto, worked on the React team at Meta and joined Cursor in 2026; their pstack plugin holds 57 skills and 22 playbooks for coding agents. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Style" data-name="Style" hidden><a href="showcase/lauren-tan-slide-2.jpg"><img src="showcase/lauren-tan-slide-2.jpg" width="1920" height="1080" loading="lazy" alt="Slide 2, style. How the pstack skills read: their size, their shape from a bold You own line to a Reply line, and how they load. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Method" data-name="Method" hidden><a href="showcase/lauren-tan-slide-3.jpg"><img src="showcase/lauren-tan-slide-3.jpg" width="1920" height="1080" loading="lazy" alt="Slide 3, method. Two routines: handing a task to an agent, and writing a skill once a failure is seen twice. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Judgment" data-name="Judgment" hidden><a href="showcase/lauren-tan-slide-4.jpg"><img src="showcase/lauren-tan-slide-4.jpg" width="1920" height="1080" loading="lazy" alt="Slide 4, judgment. How they decide what goes in a skill, what counts as done, and how many agents to start. Full text in the PDF."></a></li>
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Strategy" data-name="Strategy" hidden><a href="showcase/lauren-tan-slide-5.jpg"><img src="showcase/lauren-tan-slide-5.jpg" width="1920" height="1080" loading="lazy" alt="Slide 5, strategy. The bet that the environment does the supervising, the bets behind it, and the open questions. Full text in the PDF."></a></li>
-        </ul>
-        <div class="deck-nav">
-          <button type="button" class="deck-prev" aria-label="Previous slide">&larr;</button>
-          <span class="deck-count" aria-live="polite">1 / 5: Cover</span>
-          <button type="button" class="deck-next" aria-label="Next slide">&rarr;</button>
-          <a class="deck-pdf" href="showcase/lauren-tan-way-of-working.pdf">Download the slides (PDF)</a>
-        </div>
-      </div>
-
-      <div class="measure">
-        <h3 class="h-big" id="three-ways-lt">The same request, three ways</h3>
-        <p>tradecraft's skill gives advice that follows how Lauren Tan works, and shows the evidence for each point: a done check that can fail, a way for the agent to see its own result, and a check in place of one more rule. The third column is Lauren Tan's own work: their pstack skills, loaded the way Claude Code loads them. Claude with no skill gives sound but generic advice.</p>
-        <p>The third request ran in a real open-source repository. All three wrote a working skill there, and each one's tests still pass. tradecraft's skill wrote the shortest: one 441-word SKILL.md and a check script, built from the repository's own history of broken translations. pstack's skills also added a script, tests and README changes the request did not ask for. Claude with no skill wrote a 1,906-word skill.</p>
-        <p>All three ran on Claude Opus 5.5. Each answer below is shown in full, word for word. Scroll inside a box to read all of it.</p>
-      </div>
-
-      <div class="tabs" role="tablist" aria-labelledby="three-ways-lt">
-        <button type="button" role="tab" id="tab-lt0" aria-controls="panel-lt0" aria-selected="true"><span class="n">Request 1</span>General tips for working with agents</button>
-        <button type="button" role="tab" id="tab-lt1" aria-controls="panel-lt1" aria-selected="false" tabindex="-1"><span class="n">Request 2</span>How to write a skill</button>
-        <button type="button" role="tab" id="tab-lt2" aria-controls="panel-lt2" aria-selected="false" tabindex="-1"><span class="n">Request 3</span>Write a skill in a real repo</button>
-      </div>
-
-      <div class="panel" role="tabpanel" id="panel-lt0" aria-labelledby="tab-lt0">
-        <div class="request"><b>The request</b><p>I use Claude Code every day on my team&#x27;s codebase. What are your most useful tips for getting a coding agent to finish real work without me watching every step?</p></div>
-        <div class="cols">
-          <div class="col us">
-            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-lauren-tan</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from tradecraft&#x27;s skill"><!--md:lt0-skill-->
-<p>Here are the habits I'd put first. For each one I give my advice, then some evidence from Lauren Tan (poteto). They build pstack, a set of Claude Code and Cursor skills for exactly this problem: getting agents to finish checked work without someone watching.</p>
-<h5>1. Let the agent check its own work before you add anything else</h5>
-<p>This tip matters most. If the agent can't run your app and see what happened, you end up checking every step yourself. Before you add more rules or more agents, give it a way to check: a small command it can run, a test target, a script that starts the service and hits an endpoint. Then ask for that output as proof with every task: "show me the test output", "paste the curl response", "attach a screenshot".</p>
-<ul>
-<li>Lauren Tan has called verification "the single most important skill that should be in your toolkit" (livestream, October 2026). In another talk they said: "If you've ever done … development with an agent where you don't have a verification skill, you are the verifier. You're the bottleneck."</li>
-<li>In the pstack skills I looked at, 4 of 32 exist only to create or maintain a project's verification skill.</li>
-</ul>
-<p><strong>Concretely:</strong> add a short section to your <code>CLAUDE.md</code> (or a skill) that lists the real commands that prove a change works in <em>your</em> repo. Real commands, not "make sure it works".</p>
-<h5>2. Give the goal and a done-check that can fail. Leave out the steps</h5>
-<p>A good task prompt is a few sentences long. It says what you want and what counts as done. "Done" has to be something that can pass or fail: "all tests in <code>tests/billing</code> pass and the old function is deleted", not "clean this up" or "work on it for an hour". I'd leave out how to do the work. The agent usually plans that better on its own, and a step list just gives it something to follow instead of thinking.</p>
-<ul>
-<li>From pstack's own guide: "It must be able to pass or fail. "Make it better" and "work on it for an hour" aren't checks."</li>
-<li>A real prompt of theirs: "repro this with /control-app. if it repros on main, fix it and show me a video as proof".</li>
-</ul>
-<h5>3. Before an unattended run, write down when it should stop</h5>
-<p>Before you walk away, give the agent:
-- the goal and a done-check it can run,
-- a fresh, isolated checkout (a git worktree works well),
-- the permissions it will need, so it doesn't sit waiting for a prompt,
-- explicit leave to stop at a real dead end and write up why,
-- a request for a <strong>decision log</strong>: one line per decision it made.</p>
-<p>When you come back, read the log and the diff, not the whole transcript.</p>
-<ul>
-<li>Their example prompt, from the pstack guide, for a run left going overnight: "migrate every caller to the new parser in a fresh worktree off <base>. done means zero old callers, all parser fixtures pass, old api deleted. keep a decision log. don't ask me before committing. /loop until done. if you're truly stuck after a few hours, stop and write up why."</li>
-<li>Same source: "a duration is not a finish condition."</li>
-<li>In June 2026 they removed a rule that stopped a run after two rounds with no progress. The playbook now says "A plateau is not a stop". My reading: give the run a done-check and a dead-end exit, not a short timer.</li>
-</ul>
-<p>What I'd still keep for yourself: anything you can't undo. Force-pushes, deleted data, deploys and messages to other people should need your OK. pstack's guidance on not blocking on a person still keeps confirmation for exactly those.</p>
-<h5>4. Have it restate the problem before it touches code</h5>
-<p>When you hand over a bug report, a Slack thread or a vague ticket, first ask: "Say in your own plain words what the problem is and what I'm trying to achieve." Read that before it starts. Keep your own guess about the cause to yourself until it has answered. Otherwise it will happily confirm your guess.</p>
-<ul>
-<li>One pstack skill is a single sentence: "Restate in your own words what you think the user's goals are and what problem they're trying to solve."</li>
-<li>Lauren Tan explains holding back their own theory this way: "I haven't potentially led it down the wrong path by stating my own assumptions and hypotheses."</li>
-</ul>
-<h5>5. When you correct it twice, write a check, not another rule</h5>
-<p>If you're about to type the same correction again, you have a candidate for a lint rule, a test or a small script, not another line in <code>CLAUDE.md</code>. Make the error message say what to do instead. Break the rule once on purpose to see the check fail. Then delete the prose rule, so the check is the only place the rule lives. Keep prose for rules that really need judgment, and give each one an example of the failure.</p>
-<ul>
-<li>In their words (AI Engineer talk, November 2026): "whenever you're correcting your agent, think about how you can make that a deterministic check instead of adding another line to your rules or your agents.md because it's far more reproducible when it's in code".</li>
-<li>A case from that talk: agents in their codebase kept patching around a design problem with timers, then writing comments that justified the patches. The team banned nearly all comments with lint rules whose messages point the agent at the root cause. Lauren Tan said comments gave the agent "an escape hatch to justify not doing the right thing because it's hard."</li>
-</ul>
-<h5>6. Read what it did, not what it says it did</h5>
-<p>When a result surprises you, or the agent seems to ignore your instructions, open the tool calls: which files it read, which commands it ran, where it stopped. The summary at the end is the least reliable part.</p>
-<ul>
-<li>Lauren Tan, on finding a problem this way: "when I looked at the actual tool calls, I noticed it wasn't actually reading the code that I thought should be affected."</li>
-</ul>
-<h5>7. Keep your instructions short, and cut them when models improve</h5>
-<p>A long <code>CLAUDE.md</code> full of background and reasons is mostly text the model would get right anyway. It buries the few lines that matter. Keep the lines that fix mistakes you've actually seen, and cut the rest when a new model arrives.</p>
-<ul>
-<li>Across the 57 pstack skills I looked at, the median is about 200 words. Only 3 of the 57 include examples.</li>
-</ul>
-<h5>8. Trust one agent before you run many</h5>
-<p>It's tempting to run lots of agents in parallel. If you don't yet trust one agent's output, more agents just give you more to clean up. Go deeper with one first. Add a second agent mainly for a review by an agent that didn't write the code, since the author tends to check what it <em>meant</em> to build.</p>
-<ul>
-<li>In their words: "if you want to go fast, go deep first", and "You can't … spawn a hundred agents, when you don't even trust the output of one agent."</li>
-<li>In the pstack skills I looked at, 22 of 32 start no subagents at all. In November 2026 four skills had their multi-agent pipelines cut down to short instructions.</li>
-</ul>
-<hr />
-<p><strong>If you only do two things this week:</strong> write down the commands that prove a change works in your repo, where the agent will find them (tip 1). And start every task prompt with a done-check that can fail (tip 2). Most of the "it said it was done but it wasn't" problems go away with those two.</p>
-<p>One caveat Lauren Tan raises themselves: they work at an AI lab with no token budget, and they've said not everyone should copy their setup exactly. So scale the parallel and overnight runs to what your team pays for. The habits above cost little either way.</p>
-<!--/md--></div>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Lauren Tan's own skills</h4><p>pstack, loaded as skills</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from Lauren Tan&#x27;s own skills"><!--md:lt0-own-->
-<p>pstack sets nearly every skill to load only when a person types its name. None of its skills fit this question, so none loaded, and this answer is Claude's own.</p><p>Most of "working without watching" comes down to three things: give the agent a clear finish line, give it a way to check its own work, and set things up so its mistakes are cheap. Here's what works best in practice.</p>
-<h5>1. Define "done" before it starts</h5>
-<ul>
-<li><strong>State the outcome, not the steps.</strong> "The <code>/export</code> endpoint returns CSV for orgs with &gt;10k rows without timing out, and the existing tests still pass" beats "look at the export code and optimize it."</li>
-<li><strong>Name the check that proves it.</strong> A test command, a script, a curl call, a screenshot of a page. If you can't say how you'd verify it yourself, the agent can't either, and you'll end up reviewing every step.</li>
-<li><strong>Say what's out of scope.</strong> "Don't touch the public API" or "no new dependencies" saves you from a big, clever diff you have to unwind.</li>
-</ul>
-<h5>2. Give it a feedback loop it can run alone</h5>
-<p>This is the biggest lever. An agent that can run something and read the result will fix its own mistakes; an agent that can only read code will guess.</p>
-<ul>
-<li>Make sure tests, the linter, the type checker and a dev server all run from one command each, and put those commands in <code>CLAUDE.md</code>.</li>
-<li>For UI or CLI work, give it a way to actually drive the thing (a Playwright script, a smoke-test script, a sample input file). "It compiles" is not proof.</li>
-<li>Ask it to <strong>show the evidence</strong> at the end: the test output, the real value it read, the diff. Not "I've verified it works."</li>
-</ul>
-<h5>3. Put your team's knowledge where it reads it</h5>
-<ul>
-<li>Keep <code>CLAUDE.md</code> short and concrete: how to build, test and run; where things live; the handful of conventions people get wrong. Cut anything generic.</li>
-<li><strong>When you correct the agent twice for the same thing, don't just add a sentence.</strong> Turn it into a lint rule, a type, a test, or a script. Prose gets skimmed; a failing check doesn't.</li>
-<li>Add hooks for the things that must always happen (format on edit, block edits to generated files, run the type checker before stopping).</li>
-</ul>
-<h5>4. Make mistakes cheap, then let it move</h5>
-<ul>
-<li>Run long tasks on a branch or a git worktree so you can throw the whole attempt away.</li>
-<li>Pre-approve the safe, reversible commands (tests, builds, reads, local git) in your permission settings, so it doesn't stop every two minutes to ask. Keep the irreversible ones (push, deploy, migrations on shared databases, deleting things) behind a prompt.</li>
-<li>Tell it outright: "For reversible decisions, pick the reasonable option, note it, and keep going. Only stop for things you can't undo." Otherwise you come back to a question it asked 40 minutes ago.</li>
-</ul>
-<h5>5. Plan first on anything non-trivial</h5>
-<ul>
-<li>Ask for a short plan before code: the types, the files it will change, the order. Correcting a plan takes a minute; correcting 600 lines takes an afternoon.</li>
-<li>Break big work into small steps that each end in a green, checkable state (tests pass, commit). If step 4 goes wrong, you lose step 4, not the whole run.</li>
-<li>For a big migration, have it build the tool (a codemod or script) instead of hand-editing 200 files. You review one script instead of 200 diffs, and you can rerun it.</li>
-</ul>
-<h5>6. Protect its context</h5>
-<ul>
-<li>Long sessions get worse as they fill with logs and file dumps. Use subagents for broad searches, big test output and research, and have them return summaries.</li>
-<li>Start a fresh session for a new task rather than stacking unrelated work into one.</li>
-<li>For multi-hour runs, ask it to keep a short decision log (what it decided, why, what evidence) in a file. That's how you review the work afterward without replaying the transcript, and how a new session picks up where the last one stopped.</li>
-</ul>
-<h5>7. Debug like you would</h5>
-<ul>
-<li>When it's stuck, tell it to find the root cause before fixing: reproduce the bug, find where things first go wrong, fix it there. Agents love to add a guard that hides the symptom.</li>
-<li>If two fixes based on the same assumption have failed, have it test the assumption directly instead of writing a third fix.</li>
-</ul>
-<h5>8. Review the result, not the process</h5>
-<p>When it finishes, look at three things: the diff, the proof it ran, and anything it flagged as a judgment call. If those are good, you didn't need to watch. If they aren't, the fix is usually in steps 1–3, not in watching more closely next time.</p>
-<p>A good starting prompt shape for an unattended task:</p>
-<blockquote>
-<p><strong>Goal:</strong> …
-<strong>Done when:</strong> <code>&lt;command&gt;</code> passes and <code>&lt;observable behavior&gt;</code> holds.
-<strong>Constraints:</strong> don't change …, no new deps.
-<strong>How to work:</strong> plan first, commit after each green step, make reasonable calls on reversible decisions and note them, stop only for irreversible actions. At the end, show the evidence and list your judgment calls.</p>
-</blockquote>
-<p>If you tell me a bit about your stack and what kind of tasks you hand off, I can help you write the <code>CLAUDE.md</code> and permission settings for it.</p>
-<!--/md--></div>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 1: answer from Claude with no skill"><!--md:lt0-plain-->
-<p>Here's what makes the biggest difference when you want an agent to finish real work on its own.</p>
-<h5>1. Give it a way to check its own work</h5>
-<p>This matters more than anything else. An agent that can run the tests, the type checker, the linter and the build will catch and fix most of its own mistakes. An agent that can't will tell you it's done when it isn't.</p>
-<ul>
-<li>Put the exact commands in <code>CLAUDE.md</code>: how to run one test file, the full suite, lint and typecheck.</li>
-<li>Make them fast. If the full suite takes 20 minutes, tell it which subset to run while it iterates.</li>
-<li>For UI work, give it a way to see the result: a screenshot tool, a browser, or at least a script that renders the page.</li>
-<li>Before it starts, say what "done" means: "done when <code>make test</code> passes and the new endpoint returns 404 for unknown IDs."</li>
-</ul>
-<h5>2. Keep <code>CLAUDE.md</code> short and true</h5>
-<p>Write down what a smart new teammate would get wrong in their first week: where things live, the commands, conventions that aren't obvious, the folders it must not touch. Skip anything it can work out from reading the code. When you catch yourself correcting the same thing twice, add a line. Remove lines that stop being true, because stale instructions do more harm than none.</p>
-<h5>3. Brief it like a contractor, not a chatbot</h5>
-<p>A one-line prompt gets a guess. A good brief includes:</p>
-<ul>
-<li><strong>The goal and the reason for it.</strong> "Users on slow connections see a blank screen for 3s. Fix that" works better than "add a loading spinner."</li>
-<li><strong>Where to start looking.</strong> Name the files, the function, or the PR that introduced the bug.</li>
-<li><strong>Constraints.</strong> "Don't change the public API." "No new dependencies."</li>
-<li><strong>What done looks like</strong> and how to verify it (see #1).</li>
-</ul>
-<h5>4. Plan first on anything non-trivial</h5>
-<p>Ask it to read the relevant code and write a plan before changing anything (plan mode, or just "don't edit yet"). Reading the plan takes two minutes and catches the wrong approach before it becomes 400 lines you have to review. Once you approve the plan, let it run.</p>
-<h5>5. Size the task to what you can review</h5>
-<p>"Refactor the auth module" is hard to hand off. "Move token refresh into its own service, keep the tests passing, one commit" is easy. Break big work into steps that each end in a green build and a commit. You get checkpoints to roll back to, and diffs you can actually read.</p>
-<h5>6. Set permissions so it doesn't stop to ask about safe things</h5>
-<p>Most "it keeps asking me" pain comes from approval prompts. Allow-list the safe, reversible commands (tests, lint, build, <code>git status/diff/log</code>, reading files). Keep prompts for anything that leaves your machine or is hard to undo: pushing, deploying, deleting, database migrations, sending messages. For long unattended runs, use a sandbox, container or separate worktree so a mistake can't touch anything that matters.</p>
-<h5>7. Run work in parallel, in isolation</h5>
-<p>Use git worktrees (or separate clones) so several agents can each work on a different task without stepping on each other. Start a few, go do something else, and review the results as they finish.</p>
-<h5>8. Ask for a report you can trust</h5>
-<p>Tell it to end with: what it changed, how it verified it (the actual commands and results), and anything it skipped or isn't sure about. Make it clear that "I couldn't get X working" is a fine answer and that pretending is not. Then check the claims that matter: run the tests yourself and read the diff.</p>
-<h5>9. When it goes off the rails, restart instead of arguing</h5>
-<p>If it's going in circles after two corrections, the context is probably polluted. Stop, clear the session, and start again with a better brief that includes what you learned ("the bug is not in the cache layer"). That's almost always faster than a long back-and-forth.</p>
-<h5>10. Turn repeat work into reusable pieces</h5>
-<p>If you give the same instructions every week ("how we write a migration," "our PR checklist"), save them as a custom slash command or skill. Hooks can enforce the rest automatically, for example running the formatter after every edit or blocking edits to generated files.</p>
-<hr />
-<p><strong>The short version:</strong> clear goal, a way to verify, permissions for the safe stuff, isolation for the risky stuff, and an honest report at the end. Get those right and you'll mostly be reviewing finished work instead of watching it happen.</p>
-<!--/md--></div>
-          </div>
-        </div>
-      </div>
-      <div class="panel" role="tabpanel" id="panel-lt1" aria-labelledby="tab-lt1" hidden>
-        <div class="request"><b>The request</b><p>How should I go about writing a skill for my coding agent, for a task my team repeats every week? I don&#x27;t have a specific task picked yet; I want to understand the process. Walk me through it step by step.</p></div>
-        <div class="cols">
-          <div class="col us">
-            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-lauren-tan</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from tradecraft&#x27;s skill"><!--md:lt1-skill-->
-<p>Short version: don't start from the task. Start from the mistakes your agent has actually made on it, and from a check that tells you when it got the task right. Keep the skill short, and only call it done once an agent has run it on a real case.</p>
-<p>Here's the process I'd follow. With each step I give the evidence from Lauren Tan's (poteto's) skill collection, pstack, so you can see where it comes from.</p>
-<h5>1. Pick the task by its failures, not by how often it repeats</h5>
-<p>A weekly task is a good candidate only if the agent gets something wrong on it, or you keep typing the same instructions. Write down what went wrong the last two or three times, one line per failure, and next to each what should have happened. <strong>That list is your whole content plan.</strong> The skill answers those failures and nothing else. Don't add rules for problems nobody has seen.</p>
-<p>If the agent already does the task fine with a plain prompt, you may not need a skill yet.</p>
-<ul>
-<li>Lauren Tan, in the pstack guide (2026): "Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice."</li>
-</ul>
-<h5>2. Decide how "done" is checked before you write anything</h5>
-<p>Name the command, test or thing on screen that shows the task worked. It has to be able to pass or fail. "Make it better" isn't a check, and neither is "spend an hour on it". If the agent has no way to see its own result (run the app, run the tests, look at the output), build that first. It will pay off more than any instruction.</p>
-<ul>
-<li>Their guide (2026): "Of everything in this guide, the verification skill pays off the most."</li>
-<li>4 of the 32 task and helper skills studied in pstack exist only to create or maintain a project's verification skill.</li>
-</ul>
-<h5>3. Get the real commands from the repo</h5>
-<p>Find every command, path and file name the skill will mention, and run each one once. Write them with their real arguments. Only ask teammates for what you can't see in the codebase. One pstack skill that writes skills has a step titled "Interview the repo, not the user".</p>
-<h5>4. Sort each failure: a check, or one sentence</h5>
-<p>For each failure on your list, ask whether a script, lint rule, type or test could catch it without judgment.</p>
-<ul>
-<li><strong>If it can, write the check.</strong> Make its error message say what to do instead. Break the rule once on purpose and confirm the check fails. Then the skill only says "run this check" and doesn't repeat the rule in words.</li>
-<li>
-<p><strong>If it needs judgment,</strong> write one plain sentence at the step where the agent faces that decision, with an example of the bad output.</p>
-</li>
-<li>
-<p>Lauren Tan, in their AI Engineer talk (2026, third-party transcript): "whenever you're correcting your agent, think about how you can make that a deterministic check instead of adding another line to your rules or your agents.md"</p>
-</li>
-</ul>
-<h5>5. Write the frontmatter</h5>
-<ul>
-<li><code>name</code>: the same as the folder name, lower case with hyphens.</li>
-<li><code>description</code>: one sentence on what the skill does, then how it's triggered ("Use for /weekly-release" plus two to four phrases a teammate would type). Keep it under about 45 words. Leave out how the skill works inside, and put no orders to the agent in it.</li>
-<li>Loading: for a task someone starts by asking for it, have it load only when named (<code>disable-model-invocation: true</code> in Claude Code and Cursor). Then its description doesn't sit in every session.</li>
-<li>56 of the 57 pstack skills studied (December 2026) load only when named.</li>
-</ul>
-<h5>6. Write the body as orders to a colleague</h5>
-<ul>
-<li>Open with one bold sentence to the agent: what it owns and what done means. For example, "<strong>You own the weekly dependency bump. Done means CI passes on the bump PR.</strong>" (That example is mine.)</li>
-<li>Then 2 to 8 numbered steps in the order of the work, each starting with a verb.</li>
-<li>Word a ban as a pair: the exact bad output, then what to write or do instead. pstack's ketchup skill does this: "Say "the tests pass", not "CI is green"."</li>
-<li>No background section, no "why this matters", no explanation of the subject. Give a reason only where the rule would confuse without one.</li>
-<li>19 of the 22 pstack playbooks open with a bold "You own …" line. 20 of the 22 use numbered steps.</li>
-</ul>
-<h5>7. End with proof and a reply format</h5>
-<p>Make the last step the check from step 2, run on the real thing. Say what doesn't count as a pass, and forbid weakening the check to get one. Then end with a bold <strong>Reply:</strong> line listing what the agent reports and in what order, for example a status of <code>PASS</code> or <code>BLOCKED</code>, what ran, and what it couldn't do.</p>
-<h5>8. Cut</h5>
-<p>Go through the draft line by line and ask: would the agent do this without being told? If so, delete it. That removes generic steps like "read the error" and explanations of things the model already knows. After cutting, renumber the lists and fix any pointer to text you removed. Two pstack cuts needed a repair commit, one for a list left numbered 1, 2, 4, 5. Keep everything in one file unless a long lookup is only needed in one branch of the task.</p>
-<ul>
-<li>The pstack skills are small: of the 57 studied, the median SKILL.md is 198 words.</li>
-<li>Lauren Tan, in an authoring playbook (2026): "When in doubt, delete. Keep only prose that changes a decision."</li>
-</ul>
-<h5>9. Run it once on a real case</h5>
-<p>Give the skill and a real case (this week's instance of the task) to a fresh agent session that hasn't seen your drafting. Don't tell it the skill is being tested. Then <strong>read its tool calls, not its summary</strong>: which files it opened, which steps it ran, where it stopped. A skipped step goes back in, in plainer words, or becomes a check. A line it followed into a bad result gets cut or reworded. Run it again after each change.</p>
-<ul>
-<li>Lauren Tan, in a talk (2026, third-party transcript): "when I looked at the actual tool calls, I noticed it wasn't actually reading the code that I thought should be affected."</li>
-</ul>
-<h5>10. Ship it on its own, then maintain it from failures</h5>
-<p>Commit the skill as its own change, separate from other work. When it misbehaves later, name the failure, change the one line or check that answers it, and run it again. Don't patch it in the middle of a task. Their guide says to fix it "in its own PR and keep the task moving."</p>
-<hr />
-<p><strong>A skeleton to start from</strong> (my sketch of the shape, not one of their files):</p>
-<pre><code class="language-markdown">---
-name: weekly-release-notes
-description: Drafts the weekly release notes from merged PRs. Use for /weekly-release-notes, &quot;write the release notes&quot;, &quot;draft this week's changelog&quot;.
-disable-model-invocation: true
----
-
-**You own this week's release notes. Done means the notes check passes and every merged PR is listed.**
-
-1. List the PRs merged since the last release tag with `&lt;your real command&gt;`.
-2. ...one step per place where your repo differs from the obvious way...
-3. Run `&lt;your check&gt;`. A warning is not a pass. Never edit the check to make it pass.
-
-**Reply:** PASS or BLOCKED, the PRs included, anything you skipped and why.
-</code></pre>
-<p>When you've picked a task, send me these and I'll write the skill for you:</p>
-<ol>
-<li>What the agent got wrong the last two or three times, and what should have happened</li>
-<li>How you tell it was done right (command, test, or what you see)</li>
-<li>Which agent runs it, and whether someone starts it by asking for it</li>
-<li>What the agent must never do on its own here (deploy, delete data, force-push, message people)</li>
-<li>A real case to run it on</li>
-</ol>
-<!--/md--></div>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Lauren Tan's own skills</h4><p>pstack, loaded as skills</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from Lauren Tan&#x27;s own skills"><!--md:lt1-own-->
-<p>Treat the skill like code: pick a task with a clear finish, watch an agent do it once, move every rule you can into a script, keep only the prose that changes a decision, then test it blind before the team relies on it.</p>
-<h5>1. Pick the task</h5>
-<p>Pick a weekly task where agents fail the same way twice. That repeat is the signal that a skill pays off. Start with one task, not a library of skills.</p>
-<p>Before you write anything, write down what done looks like as a check that can pass or fail. "The release notes list every merged PR since last Monday" is a check. "Good release notes" is not. If you can't state the check, the skill can't state it either.</p>
-<h5>2. Do it once with an agent, and take notes</h5>
-<p>Run the task with an agent and no skill. Note every place you had to correct it, every command it got wrong, and every file it should have read. Those notes are the raw material. A skill written from memory captures how you think the task goes. A skill written from a real run captures where agents actually go wrong.</p>
-<h5>3. Move rules into scripts first</h5>
-<p>Go through your notes and ask of each lesson: can a script, lint, or check enforce this? If it can, write that script and have the skill run it. Nothing fails when an agent skips a sentence of prose, but a check that exits non-zero gets noticed. Keep prose only for the steps that need judgment, and add an example of the failure for those.</p>
-<p>Build the smallest script that does or proves the job. Prove it by rerunning it on the run you just did by hand.</p>
-<h5>4. Draft the SKILL.md</h5>
-<p>A skill is a folder with a <code>SKILL.md</code>. The frontmatter needs a <code>name</code> and a <code>description</code>. The description decides when the skill gets used, so name the situation it covers, such as "use when preparing the weekly release notes". Don't use generic words like "write docs". If the team will start it with a slash command, set <code>disable-model-invocation: true</code> so it loads only when someone types it.</p>
-<p>For the body:</p>
-<ul>
-<li>Tell the agent what to do and skip the reasons. Explain a rule only when it's confusing without one.</li>
-<li>Keep a sentence only if it changes a decision. Every extra sentence is an instruction some future agent will follow.</li>
-<li>Point to the scripts, types, READMEs, and config that already hold the facts. Don't copy them in.</li>
-<li>Link other skills by path instead of restating them.</li>
-<li>Say what the reply should contain, such as a summary, the check's output, and anything left open.</li>
-</ul>
-<p>In Cursor, author it through the built-in <code>create-skill</code> rather than freehand. With pstack, this prompt runs the whole authoring playbook, including validation and a PR:</p>
-<pre><code class="language-text">/poteto-mode write a skill for &lt;the weekly task&gt; in this repo. done means a teammate runs it on next week's &lt;task&gt; and gets &lt;the result you checked in step 1&gt;. eval it against running with no skill.
-</code></pre>
-<p>Two kinds of skill have their own generators. A skill that drives your app to prove behavior comes from <code>/create-verification-skill</code>. A skill that proves a property of your code with a model checker or a proof comes from <code>/create-formal-verification-skill</code>.</p>
-<h5>5. Validate the structure</h5>
-<p>Check that the frontmatter has <code>name</code> and <code>description</code>, that every file the skill references exists, and that every link to another skill resolves. If the skill has a structural output, such as a file in a fixed format, add test cases for it. Skip test cases when the output is subjective.</p>
-<h5>6. Test it blind</h5>
-<p>A skill affects every future session, so test it before you trust it. Run the same task twice, once with the skill and once without, and compare:</p>
-<ul>
-<li>Give both runs the prompt a teammate would actually type. Don't use words like "eval" or "test" anywhere the agent can see, because an agent that knows it's being measured behaves differently.</li>
-<li>Grade with your step 1 check first. Use a judge or rubric only for what a check can't decide.</li>
-<li>Grade from what the agent actually did and which files it read, not from what it says it did.</li>
-<li>Read every output yourself before you accept a verdict.</li>
-</ul>
-<p>If the version without the skill does just as well, the skill isn't earning its place. Cut it down or drop it.</p>
-<h5>7. Ship it like code</h5>
-<p>Open it as its own PR so the team reviews it. Don't fold it into feature work, where nobody reviews it and nobody can evaluate it.</p>
-<h5>8. Keep it honest</h5>
-<ul>
-<li>After a run that taught you something, turn that lesson into a skill edit. pstack's <code>/reflect</code> does this and waits for your approval. Approve an edit only if it would change a future decision. One weird session is an anecdote, not a rule.</li>
-<li>When agents keep making the same mistake in the repo, fix the repo with architecture, types, a lint, or a test before you add another rule. <code>/correct</code> does this.</li>
-<li>When a skill misbehaves mid-task, finish the task and fix the skill in a separate PR. Rerun the blind test on the edit, because a fix written from one bad session tends to overfit that session.</li>
-<li>Only work on the description's wording if the skill fires when it shouldn't, or doesn't fire when it should.</li>
-</ul>
-<p>Sources:</p>
-<ul>
-<li><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md">Authoring or modifying a skill playbook</a></li>
-<li><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md">Eval playbook</a></li>
-<li><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/09-make-it-yours.md">Guide: Make it yours</a></li>
-</ul>
-<!--/md--></div>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 2: answer from Claude with no skill"><!--md:lt1-plain-->
-<p>Good question to ask before you pick a task. Most weak skills come from writing instructions first and checking them later. Here's the process I'd follow, in order.</p>
-<h5>1. Pick the right task</h5>
-<p>Not every weekly chore should be a skill. Good candidates:</p>
-<ul>
-<li><strong>Repeat often and look the same each time.</strong> For example: the weekly dependency-update PR, release notes, triaging new bug reports, rotating a flaky-test report, or the on-call handover.</li>
-<li><strong>Need knowledge the agent doesn't have by default.</strong> Your conventions, which files matter, who signs off, what "done" looks like.</li>
-<li><strong>Can be checked.</strong> You can tell a good result from a bad one without arguing about it.</li>
-</ul>
-<p>Skip anything that's a one-off, anything that's mostly judgment calls nobody can write down, and anything a short script could do fully without an agent. (If it's 90% deterministic, write the script and let the skill call it.)</p>
-<p><strong>Tip:</strong> ask the team "what did we explain to someone, or to the agent, more than twice this month?" That's your shortlist.</p>
-<h5>2. Do the task by hand with the agent first, once or twice</h5>
-<p>Before you write anything, run the task in a normal agent session and steer it as you go. Pay attention to:</p>
-<ul>
-<li>What context you had to paste in (file paths, commands, links, team rules).</li>
-<li>Where it went wrong and what correction fixed it.</li>
-<li>What you checked before you trusted the output.</li>
-</ul>
-<p>Those corrections are the raw material for the skill. A skill is mostly "the things I had to tell it last time," written down so nobody has to say them again.</p>
-<h5>3. Write down what "good" looks like before you write the skill</h5>
-<p>Collect 3–5 real examples of the task from past weeks: the inputs and the output your team actually accepted. For each, note what made it acceptable. Then write a few pass/fail checks, such as:</p>
-<ul>
-<li>"The PR description lists every bumped package with old → new version."</li>
-<li>"It never merges; it only opens the PR."</li>
-<li>"Breaking changes are flagged at the top."</li>
-</ul>
-<p>These examples and checks are your test set. Without them you'll judge every revision by gut feel.</p>
-<h5>4. Write the skill</h5>
-<p>Most coding agents use a similar shape: a folder with a main instruction file (often <code>SKILL.md</code>) plus optional supporting files. Keep it lean:</p>
-<p><strong>The description / trigger line.</strong> This is what the agent reads to decide <em>whether</em> to use the skill, so it matters more than it looks. Say what the skill does and when to use it, using the words your team actually types. For example: "Use when preparing the weekly dependency update PR, or when someone asks to bump deps."</p>
-<p><strong>The body, roughly in this order:</strong>
-1. <strong>Goal.</strong> One or two sentences on what the result is and who it's for.
-2. <strong>Inputs.</strong> Where to find what it needs (paths, commands, which branch, which ticket query).
-3. <strong>Steps.</strong> The procedure, in order. Be specific where your team is specific ("run <code>make test-integration</code>, not <code>make test</code>"). Leave room for judgment where you'd leave it for a person.
-4. <strong>Output format.</strong> A template or a short example of the finished result.
-5. <strong>Checks before finishing.</strong> The pass/fail list from step 3, phrased as things the agent verifies itself.
-6. <strong>Boundaries.</strong> What it must never do (push to main, close tickets, message customers) and when to stop and ask.</p>
-<p><strong>Writing tips:</strong>
-- Explain <em>why</em> behind rules that aren't obvious. "Don't bump <code>foo</code> past 3.x, because the auth service pins it" generalizes better than "don't bump <code>foo</code>."
-- Put long reference material (style guides, API notes, full examples) in separate files and point to them from the main file, so the agent loads them only when needed.
-- If a step is mechanical and error-prone (parsing a changelog, formatting a table), put it in a small script the skill runs instead of describing it in prose.
-- Cut anything the agent already does well without being told. Every line should earn its place.</p>
-<h5>5. Test it on real cases</h5>
-<p>Run the skill against your 3–5 examples in <strong>fresh sessions</strong> (no leftover context from writing it). For each run:</p>
-<ul>
-<li>Compare the output to the accepted one and go through your checks.</li>
-<li>Read the transcript, not just the result. Did it skip a step, misread an instruction, or waste time?</li>
-<li>Also test that it <em>triggers</em> when it should and <em>doesn't</em> on nearby tasks that aren't this one.</li>
-</ul>
-<p>If you can, have a teammate who didn't write it try it too. They'll phrase requests differently and find gaps you can't see.</p>
-<h5>6. Revise, then retest</h5>
-<p>Fix what failed, one issue at a time, and rerun. Watch for two traps:</p>
-<ul>
-<li><strong>Overfitting:</strong> adding a special rule for each failed example. If you see a pattern, fix the underlying instruction instead.</li>
-<li><strong>Bloat:</strong> the skill getting longer each round. If a new line doesn't change behavior on your tests, remove it.</li>
-</ul>
-<p>Stop when it passes your checks consistently, not when it's perfect.</p>
-<h5>7. Ship it to the team</h5>
-<ul>
-<li>Put it where everyone's agent picks it up, usually in the repo (for example <code>.claude/skills/</code> or your tool's equivalent) so it's versioned and reviewed like code.</li>
-<li>Add a short README or a line in your team docs: what it does, how to call it, who maintains it.</li>
-<li>Do the first live weekly run with a person watching.</li>
-</ul>
-<h5>8. Maintain it</h5>
-<p>Weekly tasks drift: tools change, people leave, rules get added. Keep it healthy:</p>
-<ul>
-<li>When someone corrects the agent during a run, ask whether that correction belongs in the skill.</li>
-<li>Add each notable failure to your test examples.</li>
-<li>Review it every month or two, and delete steps that no longer apply.</li>
-<li>Give it an owner. Unowned skills go stale quietly.</li>
-</ul>
-<hr />
-<p><strong>Short version:</strong> pick a task you can check → do it by hand with the agent and note your corrections → collect real examples and pass/fail checks → write a short, specific skill with a clear trigger line → test in fresh sessions → revise without bloating → ship it in the repo → keep it updated.</p>
-<p>When you've chosen a task, send it over and I'll help you draft the first version and its test cases.</p>
-<!--/md--></div>
-          </div>
-        </div>
-      </div>
-      <div class="panel" role="tabpanel" id="panel-lt2" aria-labelledby="tab-lt2" hidden>
-        <div class="request"><b>The request</b><p>We add new translations (locales) to this library a few times a year, and contributors and their agents keep getting it wrong. Write a skill for coding agents in this repo, so an agent can add a new locale without me checking every step. Put it where Claude Code will find it.</p></div>
-        <p>Each one worked in its own copy of the open-source library <a href="https://github.com/python-humanize/humanize">python-humanize</a>, where Python and the test tools were set up. Open each one to read every file it wrote or changed.</p>
-        <div class="cols">
-          <div class="col us">
-            <div class="col-head"><h4>tradecraft's skill</h4><p>way-of-lauren-tan</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 3: answer from tradecraft&#x27;s skill"><!--md:lt2-skill-->
-<p>I wrote a skill that has the agent build a new locale's catalog with pybabel and prove it with a check script before calling the work done.</p>
-<p><strong><code>.claude/skills/add-locale/SKILL.md</code></strong>, the file Claude Code loads:</p>
-<pre><code class="language-markdown">---
-name: add-locale
-description: Add a new translation (locale) to humanize, from a catalog built with pybabel to a checked, translated .po file. Use for /add-locale, &quot;add a translation&quot;, &quot;add a new locale&quot;, &quot;add Malay support&quot;, &quot;translate humanize into&quot;.
----
-
-# Add a locale
-
-**You own the new catalog and its proof. A locale is done when the locale check prints PASS and every line of its sample output reads right in that language, not when the tests pass.**
-
-1. Build the catalog from the source code with these two commands. Do not copy another locale's `.po` file: a copy brings that language's header and plural rule with it. The README's `msginit` commands need GNU gettext; these need only Babel.
-   ```sh
-   pybabel extract --no-default-keywords -k _ -k N_ -k P_:1c,2 -k PS_:1c,2 -k NS_:1,2 -k _ngettext:1,2 --add-location=file -o /tmp/humanize.pot src/humanize
-   pybabel init -i /tmp/humanize.pot -d src/humanize/locale -D humanize -l &lt;locale&gt;
-   ```
-   For a language with one plural form, `pybabel init` prints &quot;msg has more translations than num_plurals of catalog&quot; warnings; the catalog it writes is still right.
-2. Translate every entry in `src/humanize/locale/&lt;locale&gt;/LC_MESSAGES/humanize.po`:
-   - Inflect each plural form where the language does: `msgstr[1] &quot;milhões&quot;`, not `msgstr[1] &quot;milhão&quot;` again.
-   - Translate the whole message. `&quot;1 year, %d day&quot;` becomes `&quot;1 বছর, %d দিন&quot;`, not `&quot;%d বছর&quot;`.
-   - Use the word speakers use for each large number: `&quot;अरब&quot;` for billion in Hindi, not the transliteration `&quot;बिलियन&quot;`.
-3. If the language writes 1234567.89 as `1.234.567,89` or `1 234 567,89`, add the locale to `_THOUSANDS_SEPARATOR` and `_DECIMAL_SEPARATOR` in `src/humanize/i18n.py`, and assertions for it to `test_intcomma` in `tests/test_i18n.py`.
-4. Add the language's English name to the list at the top of `README.md`, in alphabetical order.
-5. Run `python .claude/skills/add-locale/scripts/check_locale.py &lt;locale&gt;` from the repository root (it needs Babel). Fix the `.po` file for each `FAIL` line and run it again until it prints `PASS`. Then read every line of the sample output it prints. A line marked `same as English` must be correct as it stands in that language; fix any line a native speaker would not write, and run again.
-6. Prove it: run `pybabel compile -d src/humanize/locale -D humanize`, then `python -m pytest -rs`. Done means the check prints `PASS`, and pytest shows no failure and no skip whose reason is &quot;Generate .mo&quot;. The skip &quot;Translation updates require xgettext&quot; is expected where GNU gettext is not installed. Do not change the check script or a test to make it pass.
-
-**Reply:** `PASS` or `BLOCKED` first. Then the files you changed; the sample output of the check, as printed; each translation you are not sure of, for a native speaker to review; the pytest summary line.
-</code></pre>
-<p>Next to it is <strong><code>.claude/skills/add-locale/scripts/check_locale.py</code></strong>. It fails on missing, empty or fuzzy entries, a fuzzy header, a <code>Language</code> header for the wrong language, a plural rule that differs from the language's CLDR rule, dropped <code>%s</code>/<code>%d</code> placeholders, and non-ASCII digits. After a PASS it prints sample output. I kept the script out of this message because it's about 230 lines.</p>
-<p><strong>Where the rules come from.</strong> You didn't list the failures, so I took them from the git history: #552 and #565 (pt_PT), #551 (hi_IN), #471, #472 and #528 (empty and fuzzy entries), #461 (fa_IR with a German header), and Hungarian and zh_HK missing from the README list.</p>
-<p><strong>What I ran</strong>
-- I ran every command in the skill on a scratch <code>ms_MY</code> locale and deleted it afterwards. With every entry empty, the full test suite still passed (894 tests), which is why the skill needs the check. The check failed on it with 89 problems.
-- I broke a filled-in catalog in 8 ways, and each one produced its own FAIL line.
-- Before I fixed them, 4 of the script's 17 messages were wrong. One example: the samples were coming from an installed humanize, not this checkout.
-- <strong>Not run:</strong>
-  - A fresh agent on a real locale, because I couldn't start one here. To try it, ask: "Add a Malay (ms_MY) translation."
-  - ruff, black and mypy, which aren't installed here. Run <code>prek run --all-files</code>; it will lint the new script.</p>
-<p><strong>Choices</strong>
-- The skill loads on its own, because contributors won't know to type <code>/add-locale</code>.
-- Only fr_FR and ta_IN pass the check today, so use it for new locales only.
-- Things I left out:
-  - Fixing existing locales. de_DE translates "1 year, 1 month" as "ein Monat".
-  - Requiring a test for each new locale.
-  - A pointer in CONTRIBUTING for agents other than Claude Code.</p>
-<p>Land this as its own PR. If an agent still gets a locale wrong, tell me what it did and I'll change the line or check that covers it.</p>
-<!--/md--></div>
-            <a class="open-tool" href="examples/add-locale-skill.html">Open the files<span class="sr"> written with tradecraft&#x27;s skill</span></a>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Lauren Tan's own skills</h4><p>pstack, loaded as skills</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 3: answer from Lauren Tan&#x27;s own skills"><!--md:lt2-own-->
-<p>I added the skill at <code>.claude/skills/add-locale/SKILL.md</code>, which is where Claude Code looks for project skills. The skill is short because most of its rules now run as code: a script creates and checks the catalog, and new tests guard every locale in CI.</p>
-<p>I wrote the checks from this repo's own history. Every locale fix in the log was a mistake that a check could catch or flag, so I replayed the old broken catalogs from git against the new checks:</p>
-<table>
-<thead>
-<tr>
-<th>Past mistake</th>
-<th>PR</th>
-<th>Caught by</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>pt_PT</code> used Brazil's plural rule <code>(n &gt; 1)</code></td>
-<td>#552</td>
-<td><code>check</code> and a new CI test fail</td>
-</tr>
-<tr>
-<td><code>fa_IR</code> header said <code>Language: de</code> (copied from German)</td>
-<td>#461</td>
-<td><code>check</code> and a new CI test fail</td>
-</tr>
-<tr>
-<td>Korean entries left <code>#, fuzzy</code>, so gettext ignored them</td>
-<td>#528</td>
-<td><code>check</code> fails (29 entries)</td>
-</tr>
-<tr>
-<td>Chinese strings left empty, so English showed</td>
-<td>#472</td>
-<td><code>check</code> fails</td>
-</tr>
-<tr>
-<td><code>pt_PT</code> used <code>milhão</code> for every plural form</td>
-<td>#565</td>
-<td><code>check</code> prints it for review</td>
-</tr>
-<tr>
-<td><code>.po</code> files had line numbers</td>
-<td>#517</td>
-<td><code>check</code> fails</td>
-</tr>
-<tr>
-<td>A language missing from the README list</td>
-<td></td>
-<td>New CI test fails. It found two: Hungarian and the Hong Kong (Traditional Chinese) catalog were never listed</td>
-</tr>
-</tbody>
-</table>
-<p><strong>What changed</strong></p>
-<ul>
-<li><strong><code>scripts/locales.py new &lt;locale&gt;</code></strong> writes the new catalog. It extracts every message from the source in the same order as <code>update-translations.sh</code> (I checked: the body matches <code>ta_IN</code> exactly). It also writes the right headers and takes the plural rule from CLDR, so nobody types <code>Plural-Forms</code> by hand anymore.</li>
-<li><strong><code>scripts/locales.py check &lt;locale&gt;</code></strong> fails on everything in the table above. It also fails on wrong placeholders, decimal and thousands separators that differ from CLDR, a missing README entry, no tests for the locale, or a leftover <code>humanize.pot</code>. It then compiles the catalog and prints real humanize output: <code>naturaltime</code>, <code>intword</code> from a thousand up to a googol, ordinals, sizes and so on. For each <code>msgstr[n]</code>, it lists which numbers use that form. That output is what a reviewer reads.</li>
-<li><strong><code>tests/test_locales.py</code></strong> runs in normal CI. For every locale it checks the README list, the <code>Language</code> header, placeholders and plural rules. Eight older catalogs (<code>bn_BD</code>, <code>fa_IR</code>, <code>he_IL</code>, <code>ko_KR</code>, <code>lv</code>, <code>tlh</code>, <code>zh_CN</code>, <code>zh_HK</code>) have plural rules that disagree with CLDR. They sit in a frozen <code>LEGACY_PLURAL_FORMS</code> list, so they're skipped instead of failing. If one of them gets fixed, the test asks for it to be removed from the list.</li>
-<li><strong>The skill</strong> walks an agent through the steps, then covers the things code can't judge. Scale-word plurals have a singular-looking <code>msgid_plural</code>. Billion means 10⁹. Ordinal suffixes go right after the digits. Machine translation has to be disclosed. It ends with a table that maps each rule to what enforces it.</li>
-<li><strong>README:</strong> the old <code>msginit</code> steps now point to the script and the skill. I added Hungarian and Traditional Chinese to the language list.</li>
-<li><strong><code>requirements-mypy.txt</code>:</strong> added <code>babel</code>, because the new script imports it.</li>
-</ul>
-<p><strong>Choices I made without asking you</strong></p>
-<ul>
-<li>I built the tools on Babel, not GNU gettext. Babel is already in the tox deps, and gettext often isn't installed (it isn't here). CI's "Translation catalogs up to date" job still runs <code>update-translations.sh</code> as the final check.</li>
-<li>New locales get the CLDR plural rule. Romance languages are the exception: they get the two-form rule (dropping CLDR's "exact millions" form), which every Romance catalog here already uses.</li>
-<li><code>check</code> fails on empty or fuzzy entries only for the locale you name. If CI did this for every locale, adding a new English phrase would break every catalog at once.</li>
-</ul>
-<p><strong>Verified:</strong> I added a throwaway <code>sw_KE</code> locale end to end with the script, passed <code>check</code>, ran the full suite (1006 passed), then removed it. Without it, the suite has 1001 passed and 10 skipped (8 of the skips are the legacy plural rules). The other 2 are existing tests that need GNU gettext.</p>
-<p><strong>Not verified:</strong> ruff, black and mypy aren't installed here, so I haven't run lint or type checks on the new files. I wrote them to the repo's ruff settings and typed them for strict mypy. I also couldn't run <code>msgmerge</code>, so whether the CI catalogs job leaves a new catalog unchanged will first show up on a real PR. Nothing is committed.</p>
-<!--/md--></div>
-            <a class="open-tool" href="examples/add-locale-own.html">Open the files<span class="sr"> written with Lauren Tan&#x27;s own skills</span></a>
-          </div>
-          <div class="col">
-            <div class="col-head"><h4>Claude with no skill</h4><p>The same model, no skill loaded</p></div>
-            <div class="out" tabindex="0" role="region" aria-label="Request 3: answer from Claude with no skill"><!--md:lt2-plain-->
-<p>I added a skill at <code>.claude/skills/add-locale/</code>. Claude Code picks it up from there on its own. It is a step-by-step guide plus a helper script, and the script does the checking you would otherwise do by hand. I tested it by adding a full Czech locale with it, start to finish, then deleted the Czech files. So the only new thing in the repo is <code>.claude/</code>, and nothing is committed.</p>
-<p><strong>What's in it</strong></p>
-<ul>
-<li><code>SKILL.md</code> lists exactly which files a locale PR may change: the new <code>.po</code>, a line in the README list, and the separator tables in <code>i18n.py</code> only when needed. It then walks through the steps and says how humanize uses each message, which is where people go wrong:</li>
-<li><code>%d</code> has to stay in every plural form; leaving it out causes a <code>TypeError</code> at runtime.</li>
-<li>The big-number words need real plural forms. This is the <code>pt_PT</code> "milhão/milhões" fix.</li>
-<li><code>%s ago</code> gets a phrase in its plain dictionary form, so case-inflecting languages need a construction that works with that form.</li>
-<li><code>%d Bytes</code> is used for every count except 1, not as a normal plural.</li>
-<li>How the ordinal contexts work.</li>
-</ul>
-<p>It also includes a table of correct <code>Plural-Forms</code> rules. A wrong rule is behind the earlier <code>pt_PT</code> fix.
-- <code>scripts/locale_tool.py</code> has four commands:
-  - <code>new</code> creates the catalog with every message, in the order and layout CI expects. It refuses a plural rule that doesn't match CLDR's plural data, which babel ships with.
-  - <code>check</code> catches:
-    - missing or reordered placeholders
-    - the wrong number of plural forms
-    - empty or fuzzy entries
-    - header placeholders
-    - catalogs that are out of date with the source
-    - any layout that CI's <code>msgmerge</code> step would rewrite (<code>--fix</code> repairs the layout)
-  - After the checks, <code>check</code> compiles the catalog in a temporary folder and prints real humanize output for every message. The agent has to read that output, because grammar is the one thing the checks can't judge.
-  - <code>selftest</code> confirms the layout code still matches the committed catalogs.</p>
-<p>The script needs only babel, which the tox environments already install, not GNU gettext.</p>
-<p><strong>Verification</strong></p>
-<ul>
-<li><code>selftest</code> reproduces all 38 existing catalogs byte for byte.</li>
-<li>Running <code>check</code> on existing catalogs and on deliberately broken copies gave the expected errors.</li>
-<li>In the Czech trial, the full test suite passed with the new locale compiled: 894 passed, 2 skipped. Both skips are <code>test_update_translations</code>, because gettext isn't installed here.</li>
-<li>The preview caught a real grammar mistake in my own draft ("před sekunda"). The skill now uses that as its example.</li>
-</ul>
-<p><strong>Not tested here</strong></p>
-<ul>
-<li>GNU gettext isn't installed in this environment, so I couldn't run <code>msgfmt --check</code> or <code>scripts/update-translations.sh</code> against a new catalog. The skill tells agents to run both when gettext is available, and CI runs them anyway.</li>
-<li>ruff, black and mypy aren't installed either, so the script hasn't been linted. I kept to your ruff settings by hand. If the pre-commit hooks reformat it on the first commit, that's harmless.</li>
-</ul>
-<p><strong>Choices I made for you</strong></p>
-<ul>
-<li><strong>Every entry must be translated.</strong> Unit symbols like <code>kB</code> must be copied rather than left empty. Many existing catalogs leave them empty, but for new locales I'd rather force a decision.</li>
-<li><strong>New locales get their separators.</strong> If CLDR says the locale writes numbers differently, the agent adds it to the separator tables in <code>i18n.py</code>, with a test. This is how <code>de_DE</code>, <code>fr_FR</code> and <code>tr_TR</code> are set up. <code>ru_RU</code> and <code>es_ES</code> aren't in the tables, so if you'd rather not do this, step 6 is easy to drop.</li>
-<li><strong>The report must say whether a native speaker has reviewed the translation.</strong> A catalog that passes every check can still be bad Czech.</li>
-</ul>
-<p><strong>Existing problems I found but didn't change</strong></p>
-<ul>
-<li><code>zh_HK</code> has a catalog but isn't in the README's language list.</li>
-<li>The separator tables look up the exact name passed to <code>activate()</code>. So <code>activate("fr")</code> loads the French text but keeps <code>1,234.5</code>.</li>
-<li>The README's "add a new locale" steps use <code>msginit -i humanize.pot</code>, but that file only exists after you run the update script. <code>msginit</code> output also isn't the layout CI accepts, so you may want the README to point to the skill instead.</li>
-</ul>
-<!--/md--></div>
-            <a class="open-tool" href="examples/add-locale-plain.html">Open the files<span class="sr"> written with Claude with no skill</span></a>
-          </div>
-        </div>
+        <p>The skills were tested on a few tasks with model judges, so treat these as early results, not proof.</p>
       </div>
     </div>
   </section>
