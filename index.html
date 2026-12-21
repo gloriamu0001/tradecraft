@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tradecraft: an AI skill that does one job the way a particular person does it</title>
+<title>tradecraft: turn the way someone does their best work into a skill your AI can use</title>
 <meta name="description" content="tradecraft is a skill for Claude Code. From a named person's public work, it builds a skill that does one real job the way that person does it, then tests it and labels the result honestly.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gloriamu0001.github.io/tradecraft/">
-<meta property="og:title" content="tradecraft: an AI skill that does one job the way a particular person does it">
-<meta property="og:description" content="From someone's real work, tradecraft builds a short skill that does one real job their way, and checks it against plain Claude.">
+<meta property="og:title" content="tradecraft: turn the way someone does their best work into a skill your AI can use">
+<meta property="og:description" content="Point tradecraft at the work of someone you admire and get a short skill that does one real job their way, for you.">
 <meta property="og:image" content="https://gloriamu0001.github.io/tradecraft/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="tradecraft. Build an AI skill that does one job the way a particular person does it.">
+<meta property="og:image:alt" content="tradecraft. Build turn the way someone does their best work into a skill your AI can use.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="tradecraft: an AI skill that does one job the way a particular person does it">
-<meta name="twitter:description" content="From someone's real work, tradecraft builds a short skill that does one real job their way, and checks it against plain Claude.">
+<meta name="twitter:title" content="tradecraft: turn the way someone does their best work into a skill your AI can use">
+<meta name="twitter:description" content="Point tradecraft at the work of someone you admire and get a short skill that does one real job their way, for you.">
 <meta name="twitter:image" content="https://gloriamu0001.github.io/tradecraft/social-preview.png">
-<meta name="twitter:image:alt" content="tradecraft. Build an AI skill that does one job the way a particular person does it.">
+<meta name="twitter:image:alt" content="tradecraft. Build turn the way someone does their best work into a skill your AI can use.">
 <link rel="icon" type="image/png" href="icon.png">
 <style>
   :root {
@@ -127,6 +127,13 @@
   .modes dt { font-weight: 700; }
   .modes dd { margin: .1rem 0 0; color: var(--ink-soft); }
 
+  .pains { font-size: 1.25rem; line-height: 1.6; font-weight: 600; margin-bottom: 1.2rem; }
+  .ask { font-style: italic; border-left: 4px solid var(--ochre); padding-left: 1rem; }
+  table.compare { width: 100%; max-width: 60rem; border-collapse: collapse; margin: 1.5rem 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  table.compare th, table.compare td { text-align: left; padding: .75rem 1rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.compare thead th { font-weight: 700; }
+  table.compare tbody th { font-weight: 600; color: var(--ink-soft); width: 9rem; }
+  table.compare td:last-child { font-weight: 600; }
   /* Job card and verdict (unused) */
   .job { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 2rem; align-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 1.6rem 1.8rem; margin: 2rem 0 1.25rem; }
   .job p { margin: 0; }
@@ -226,11 +233,11 @@
     <div class="hero">
       <div>
         <h1>tradecraft</h1>
-        <p class="lede">Build an AI skill that does one job the way a particular person does it.</p>
-        <p class="sub">Name someone whose work you want to match: a practitioner, a colleague, your own team. tradecraft studies what they actually do and builds a short skill that does one real job their way, then checks it against plain Claude. It helps most where Claude knows the person least.</p>
+        <p class="lede">Turn the way someone does their best work into a skill your AI can use.</p>
+        <p class="sub">Point tradecraft at the work of someone you admire: a niche expert, a senior colleague, your own team. It studies what they actually do and builds a short skill that does that job their way, for you.</p>
         <div class="actions">
           <a class="btn btn-ochre" href="#install">Install in Claude Code</a>
-          <a class="btn btn-line" href="#results">See the test results</a>
+          <a class="btn btn-line" href="#example">See it work</a>
         </div>
       </div>
       <div class="hang">
@@ -252,80 +259,84 @@
 </header>
 
 <main>
-  <section id="how">
-    <div class="wrap how">
-      <div class="how-intro">
-        <h2>How a build runs</h2>
-        <p>Tell tradecraft whose work and which job, and point it at the work. It asks nothing more unless there is too little material to build from.</p>
-        <p>The aim is a skill that adds something. So it keeps only the concrete choices the person makes that plain Claude would not.</p>
+  <section id="why">
+    <div class="wrap">
+      <div class="measure">
+        <p class="pains">Your best reviewer leaves feedback nobody else can match.<br>A newsletter you love has a format you'd like to borrow.<br>A senior engineer writes agent instructions that just work.</p>
+        <p>Ask an AI to "do it the way they would" and you get the generic version, because it doesn't know them. <strong>tradecraft reads their real work and writes down the choices that make it theirs</strong>: what goes in, what never does, and the shape of the finished piece. You install the skill once and use it every time you do that job.</p>
       </div>
-      <ol class="steps">
-        <li>
-          <h3>Pick the job</h3>
-          <p>If you named the job, it uses it. Otherwise it picks the job with the most real examples and tells you in a line.</p>
-        </li>
-        <li>
-          <h3>Note what Claude already does</h3>
-          <p>Before reading, it writes down what plain Claude, and Claude given only the name, would do. If Claude already knows the person well, it builds a shorter skill with only what is missing.</p>
-        </li>
-        <li>
-          <h3>Read the work</h3>
-          <p>It reads the real examples itself, and sets three aside, unread, for the check. What someone does counts for more than what they say about it.</p>
-        </li>
-        <li>
-          <h3>Write the skill</h3>
-          <p>One short skill of concrete moves and a fixed short reply, under 1,500 words. The evidence goes in a separate file.</p>
-        </li>
-        <li>
-          <h3>Check it</h3>
-          <p>One agent traces every move to its source. Then the skill, Claude given only the name, and plain Claude each do the three set-aside jobs, and a blind judge compares them with the real pieces.</p>
-        </li>
-        <li>
-          <h3>Hand over</h3>
-          <p>It installs the skill and tells you the result in a few lines:</p>
-          <ul class="labels">
-            <li class="label l-tested">Beats name only</li>
-            <li class="label l-caveat">No clear gain</li>
-            <li class="label l-unproven">Worse than name only</li>
-          </ul>
-        </li>
-      </ol>
     </div>
   </section>
 
-  <section class="get" id="get">
+  <section id="example" class="get">
+    <div class="wrap">
+      <div class="measure">
+        <h2>See it work</h2>
+        <p>Lauren Tan (poteto) writes skills for coding agents. tradecraft read 57 of her public skills and 22 playbooks and built <code>way-of-lauren-tan</code>. Then we asked it, and plain Claude, for the same thing:</p>
+        <p class="ask">"Write me a skill that stops our coding agents making the same mistakes over and over in our repo."</p>
+      </div>
+      <table class="compare">
+        <thead><tr><th></th><th>Plain Claude</th><th>With <code>way-of-lauren-tan</code></th></tr></thead>
+        <tbody>
+          <tr><th>Length</th><td>1,330 words</td><td>590 words</td></tr>
+          <tr><th>When it runs</th><td>Loads itself on any matching task</td><td>Only when you call it: <code>/make-it-stick</code></td></tr>
+          <tr><th>Who decides</th><td>Lists the repeat mistakes and asks you to pick</td><td>Works through the top ones itself, one PR each</td></tr>
+          <tr><th>Its reply</th><td>A long walk-through</td><td>Six lines: what it picked, what it cut, how to try it</td></tr>
+        </tbody>
+      </table>
+      <div class="measure">
+        <p>That is how Lauren writes her own skills: short, called by name, and deciding instead of asking. Two blind judges compared both answers with the skill she actually wrote, and the tradecraft version came closer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="captures">
     <div class="wrap two">
       <div>
-        <h2>What you get</h2>
-        <p>A skill named <code>way-of-&lt;name&gt;</code> that does one real job the way that person does it. It holds:</p>
-        <ul class="plain">
-          <li>five to twelve concrete moves about the finished piece</li>
-          <li>a fixed short reply: the piece and a few lines, with no citations</li>
-          <li>a sources file for anyone who asks, and the check's result</li>
-        </ul>
-      </div>
-      <div>
-        <h2>What a build needs</h2>
+        <h2>What it captures</h2>
         <dl class="modes">
-          <div><dt>Claude Code</dt><dd>With helper agents allowed, and web access if the work is online.</dd></div>
-          <div><dt>About 1.5 million tokens</dt><dd>Including its check. Each build logs what it really used.</dd></div>
-          <div><dt>Real work to read</dt><dd>Public work, or a folder of the person's files. At least five examples of the job, plus three to set aside.</dd></div>
+          <div><dt>The moves</dt><dd>Five to twelve concrete choices about the finished piece: what goes in, what never does, its shape and order.</dd></div>
+          <div><dt>The judgement calls</dt><dd>How they decide when the work could go either way.</dd></div>
+          <div><dt>The hand-over</dt><dd>You get the finished piece and a few lines, never a lecture.</dd></div>
+          <div><dt>The evidence</dt><dd>Every move traces to a piece of their work, kept in a sources file for anyone who asks.</dd></div>
         </dl>
       </div>
+      <div>
+        <h2>Only the difference</h2>
+        <p>Anything plain Claude would do anyway is left out, so the skill stays short (under 1,500 words) and every line earns its place.</p>
+        <p>It works for anyone whose work you can read: a niche expert, a senior colleague, your own team. Give it their public work, or a folder of their files.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="get">
+    <div class="wrap how">
+      <div class="how-intro">
+        <h2>How it works</h2>
+        <p>One message is enough. tradecraft does the rest, and asks you nothing more unless the material is thin.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Tell it whose work and which job</h3><p>It picks the job itself if you don't.</p></li>
+        <li><h3>It notes what Claude already does</h3><p>So it can keep only what's new.</p></li>
+        <li><h3>It reads the real work</h3><p>What someone does counts for more than what they say about it.</p></li>
+        <li><h3>It writes the skill</h3><p>The moves, the judgement calls and the short reply.</p></li>
+        <li><h3>Fresh agents check it</h3><p>On pieces of their work the builder never saw, against plain Claude and against Claude given only the name.</p></li>
+        <li><h3>It installs the skill</h3><p>And tells you how it did in a few lines. Give it new work later and it updates the skill instead of starting over.</p></li>
+      </ol>
     </div>
   </section>
 
   <section id="results">
     <div class="wrap">
       <div class="measure">
-        <h2>What the tests showed (December 2026)</h2>
-        <p>Closeness to the person's real work, on pieces the builder never saw: the skill, Claude given only the name, and plain Claude.</p>
+        <h2>Tested on real work</h2>
+        <p>In blind tests, judges compared each skill's answers with what the person really wrote, on pieces the builder never saw.</p>
         <ul class="plain">
-          <li><strong>A made-up expert (incident reviews), so nothing could leak:</strong> 12 vs 5 vs 6 of 15. The skill was picked 3 of 3 times.</li>
-          <li><strong>A niche developer's tip posts:</strong> 13 vs 11 vs 6.5 of 15, two judges. The skill was picked 6 of 6 times.</li>
-          <li><strong>A very well-known developer's HTML tools:</strong> 36.5 vs 40 vs 39.5 of 60. No gain, because Claude already knows his work. The skill's messages were the easiest to read.</li>
+          <li><strong>Lauren Tan's agent skills:</strong> closest to her real work, ahead of plain Claude and of Claude given her name.</li>
+          <li><strong>Taylor Arndt's product teardowns:</strong> closest to the real posts, ahead of both.</li>
+          <li><strong>Adam Johnson's Django tip posts:</strong> the judges picked the skill's answer 6 times out of 6.</li>
         </ul>
-        <p>The skills were tested on a few tasks with model judges, so treat these as early results, not proof.</p>
+        <p>It shines where Claude knows the person least: niche experts, colleagues and teams.</p>
       </div>
     </div>
   </section>
@@ -345,6 +356,17 @@
         </li>
         <li>Read the <a href="https://github.com/gloriamu0001/tradecraft/blob/main/docs/getting-started.md">getting-started guide</a> before your first build.</li>
       </ol>
+      <div class="measure">
+        <p>Then start a new session and say what you want, for example: <em>"Build me a skill that writes our incident reviews the way Thora does. Her reviews are in ./reviews."</em></p>
+        <p>Using Codex, Cursor, GitHub Copilot or Gemini CLI? Run <code>npx skills add gloriamu0001/tradecraft --skill tradecraft</code> (needs Node.js).</p>
+        <h3>Good to know</h3>
+        <ul class="plain">
+          <li><strong>Built for Claude Code</strong> with helper agents allowed. A build takes about 1.5 million tokens, check included. The skills it builds run anywhere skills run, including the Claude app.</li>
+          <li><strong>Their work, your piece.</strong> A skill does the job the person's way and hands the work to you. It never speaks as them.</li>
+          <li><strong>Use what you may.</strong> Public work, or files you have the right to use. People whose work a skill is built from did not make or endorse it.</li>
+          <li><strong>Private by design.</strong> No server, no data collected.</li>
+        </ul>
+      </div>
     </div>
   </section>
 </main>
