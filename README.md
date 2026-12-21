@@ -2,16 +2,19 @@
 
 # tradecraft
 
-**Name someone whose work you want to match: a practitioner, a colleague, your own team. tradecraft studies what they actually do and builds a short skill that does one real job their way, then checks it against plain Claude.**
-
-It helps most where Claude knows the person least. Give it their public work, or a folder of their files.
+> *Everyone knows someone who does one job better than anyone else.*
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/gloriamu0001/tradecraft)](https://github.com/gloriamu0001/tradecraft/releases/latest)
 ![Built for Claude Code](https://img.shields.io/badge/built%20for-Claude%20Code-D97757)
-[![Security scan](https://github.com/gloriamu0001/tradecraft/actions/workflows/scan.yml/badge.svg)](https://github.com/gloriamu0001/tradecraft/actions/workflows/scan.yml)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-standard-green)](https://agentskills.io)
 
-[Install](#install) · [Never used a terminal? Start here](docs/getting-started.md)
+**Turn the way someone does their best work into a skill your AI can use.**
+
+Point tradecraft at the work of someone you admire: a niche expert, a senior colleague, your own team.<br>
+It studies what they actually do and builds a short skill that does that job their way, for you.
+
+[See it work](#see-it-work) · [Install](#install) · [What it captures](#what-it-captures) · [How it works](#how-it-works) · [Never used a terminal? Start here](docs/getting-started.md)
 
 <img src="docs/social-preview.png" alt="tradecraft: build an AI skill that does one job the way a particular person does it" width="100%">
 
@@ -19,78 +22,92 @@ It helps most where Claude knows the person least. Give it their public work, or
 
 ---
 
-## Why tradecraft
+Your best reviewer leaves feedback nobody else can match.<br>
+A newsletter you love has a format you'd like to borrow.<br>
+A senior engineer writes agent instructions that just work.
 
-Asking Claude to "write it the way X would" works when Claude already knows X well. For everyone else (a niche expert, a senior colleague, the way your team writes its reviews) it guesses, and it falls back to the generic template. tradecraft reads the person's real work and writes down only the concrete choices plain Claude would not make: what goes into the piece, what never does, and its shape.
+Ask an AI to "do it the way they would" and you get the generic version, because it doesn't know them. **tradecraft reads their real work and writes down the choices that make it theirs**: what goes in, what never does, and the shape of the finished piece. The result is a skill you install once and use every time you do that job.
 
-- **Built from the work.** What someone does beats what they say about it. Every move in the skill traces to a piece of their work.
-- **Only the difference.** Anything plain Claude already does is left out, so the skill stays short (under 1,500 words).
-- **Easy answers.** A built skill hands over the finished piece with a few lines: no citations and no talk about sources. The evidence is in a file for anyone who asks.
-- **Checked, not assumed.** Fresh agents check every move against its source and compare the skill with plain Claude and with Claude given only the name, on real pieces the builder never saw.
+## See it work
 
-## How a build runs
+Lauren Tan (poteto) writes skills for coding agents. tradecraft read 57 of her public skills and 22 playbooks and built `way-of-lauren-tan`. Then we asked it, and plain Claude, for the same thing:
 
-Tell tradecraft whose work and which job, and point it at the work. It asks nothing more unless there is too little material to build from.
+> *"Write me a skill that stops our coding agents making the same mistakes over and over in our repo."*
 
-| Step | What happens |
-| --- | --- |
-| 1. Pick the job | If you named the job, it uses it. Otherwise it picks the job with the most real examples and tells you in a line |
-| 2. What Claude already does | Before reading, it writes down what plain Claude, and Claude given only the name, would do. If Claude already knows the person well, it builds a shorter skill with only what is missing |
-| 3. Read the work | It reads the real examples itself and sets three aside, unread, for the check |
-| 4. Write the skill | One short `SKILL.md` of concrete moves and a fixed short reply, plus `sources.md` |
-| 5. Check | One agent traces every move to its source and removes what it cannot confirm. Then the skill, Claude given only the name, and plain Claude each do the three set-aside jobs, and a blind judge compares them with the real pieces |
-| 6. Hand over | It installs the skill and tells you the result in a few lines: **beats name only**, **no clear gain**, or **worse than name only** |
-
-**What a build needs.** Claude Code, with helper agents allowed (and web access if the work is online). A build uses about 1.5 million tokens, including its check. Each build logs what it really used.
-
-**Update a skill later.** Give tradecraft new pieces of the person's work. It reads only those, changes only the moves they affect, and rechecks the changed lines.
-
-## What the tests showed (December 2026)
-
-| Who | Skill vs name only vs plain Claude (closeness to the real work) | Build cost |
+| | Plain Claude | With `way-of-lauren-tan` |
 | --- | --- | --- |
-| A made-up expert (incident reviews), so nothing could leak | 12 vs 5 vs 6 of 15, one judge; the skill was picked 3 of 3 times | about 1.3M tokens |
-| A niche developer's tip posts | 13 vs 11 vs 6.5 of 15, two judges; the skill was picked 6 of 6 times | about 1.5M tokens |
-| A very well-known developer's HTML tools | 36.5 vs 40 vs 39.5 of 60, two judges: no gain, because Claude already knows his work. The skill's messages were the easiest to read | about 1.3M tokens |
+| Length | 1,330 words | 590 words |
+| When it runs | Loads itself on any matching task | Only when you call it: `/make-it-stick` |
+| Who decides | Lists the repeat mistakes and asks you to pick | Works through the top ones itself, one PR each |
+| Its reply | A long walk-through | Six lines: what it picked, what it cut, how to try it |
 
-The skills were tested on a few tasks with model judges, so treat these as early results, not proof.
+That is how Lauren writes her own skills: short, called by name, and deciding instead of asking. Two blind judges compared both answers with the skill she actually wrote, and the tradecraft version came closer.
 
 ## Install
 
-### Claude Code
+**Claude Code**
 
 ```text
 /plugin marketplace add gloriamu0001/tradecraft
 /plugin install tradecraft@tradecraft
 ```
 
-Then start a new session and say, for example: *"Build me a skill that writes our incident reviews the way Thora does. Her reviews are in ./reviews."* New to Claude Code? The [getting-started guide](docs/getting-started.md) walks through every step.
+Then start a new session and say what you want, for example:
 
-### Any agent: Codex, Cursor, GitHub Copilot, Gemini CLI and more
+> *"Build me a skill that writes our incident reviews the way Thora does. Her reviews are in ./reviews."*<br>
+> *"Build me a skill that writes product teardowns the way Taylor Arndt does."*
 
-Needs [Node.js](https://nodejs.org).
+**Codex, Cursor, GitHub Copilot, Gemini CLI and other agents** (needs [Node.js](https://nodejs.org)):
 
 ```bash
 npx skills add gloriamu0001/tradecraft --skill tradecraft
 ```
 
-tradecraft relies on helper agents for its check, so a build may not run fully in other agents. A skill it builds runs anywhere skills run, including the Claude app.
+New to Claude Code? The [getting-started guide](docs/getting-started.md) walks through every step.
 
-## Limits
+## What it captures
 
-- **Early.** Tested on three people and a few tasks each.
-- **Little gain for the famous.** For someone Claude already knows well, naming them does almost as well. tradecraft says so and builds a shorter skill.
-- **Lawful material only.** It uses what you can lawfully open, or files you provide.
-- **Not endorsed.** A skill about a real person is built from their work. They did not make, review or endorse it.
+| | What goes in the skill |
+| --- | --- |
+| **The moves** | Five to twelve concrete choices about the finished piece: what goes in, what never does, its shape and order |
+| **The judgement calls** | How they decide when the work could go either way |
+| **The hand-over** | A fixed short reply: you get the finished piece and a few lines, never a lecture |
+| **The evidence** | Every move traces to a piece of their work, kept in a sources file for anyone who asks |
 
-## Privacy and security
+**Only the difference.** Anything plain Claude would do anyway is left out, so the skill stays short (under 1,500 words) and every line earns its place.
 
-tradecraft collects no data and has no server. When the work is online it reads public pages, and every helper is told to send none of your personal data. Files you give it stay on your computer. See [privacy](docs/privacy.md) and [security](SECURITY.md).
+## How it works
+
+1. **Tell it whose work and which job.** It picks the job itself if you don't, and asks you nothing more unless the material is thin.
+2. **It notes what Claude already does**, so it can keep only what's new.
+3. **It reads the real work.** What someone does counts for more than what they say about it.
+4. **It writes the skill**: the moves, the judgement calls, the short reply.
+5. **Fresh agents check it** on pieces of their work the builder never saw, against plain Claude and against Claude given only the name.
+6. **It installs the skill** and tells you how it did in a few lines.
+
+A build takes about 1.5 million tokens, check included, and logs what it really used. Give it new work later and it updates the skill instead of starting over.
+
+## Tested on real work
+
+In blind tests, judges compared each skill's answers with what the person really wrote, on pieces the builder never saw:
+
+- **Lauren Tan's agent skills:** closest to her real work, ahead of plain Claude and of Claude given her name.
+- **Taylor Arndt's product teardowns:** closest to the real posts, ahead of both.
+- **Adam Johnson's Django tip posts:** the judges picked the skill's answer 6 times out of 6.
+
+It shines where Claude knows the person least: niche experts, colleagues and teams. For the most famous names, Claude already knows a lot, and tradecraft tells you so and builds a shorter skill.
+
+## Good to know
+
+- **Built for Claude Code** with helper agents allowed. The skills it builds run anywhere skills run, including the Claude app.
+- **Their work, your piece.** A skill does the job the person's way and hands the work to you. It never speaks as them.
+- **Use what you may.** Public work, or files you have the right to use. People whose work a skill is built from did not make or endorse it.
+- **Private by design.** No server, no data collected. Files you give it stay on your computer. See [privacy](docs/privacy.md) and [security](SECURITY.md).
 
 ## License
 
-[CC BY-NC-SA 4.0](LICENSE). You may use, share and adapt tradecraft for non-commercial purposes, with credit, and you must share adaptations under the same license.
+[CC BY-NC-SA 4.0](LICENSE): use, share and adapt tradecraft for non-commercial purposes, with credit, and share adaptations under the same license.
 
 ## Contributing
 
-Reports of real builds help most: whose work, what it cost and what went wrong. See [CONTRIBUTING](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
+Built something with tradecraft? Tell us whose work, what job, and how it went. See [CONTRIBUTING](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
