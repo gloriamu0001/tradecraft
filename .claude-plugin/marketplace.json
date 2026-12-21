@@ -5,13 +5,13 @@
     "url": "https://github.com/gloriamu0001"
   },
   "metadata": {
-    "description": "tradecraft builds skills that do one real job the way a named expert does it, tested against the plain AI."
+    "description": "tradecraft builds short skills that do one real job the way a particular person or team does it, checked against plain Claude."
   },
   "plugins": [
     {
       "name": "tradecraft",
       "source": "./",
-      "description": "The tradecraft builder and three expert skills it built: way-of-simon-willison, way-of-paul-graham and way-of-lauren-tan.",
+      "description": "The tradecraft builder.",
       "category": "productivity"
     }
   ]

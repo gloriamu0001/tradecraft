@@ -4,6 +4,16 @@ All notable changes to tradecraft are listed here. Versions follow [semantic ver
 
 ## [Unreleased]
 
+- `tradecraft` rebuilt as a lean builder. One short `SKILL.md` (about 1,600 words) replaces the old one and its five reference files (about 16,000 words). A build now uses about 1.5 million tokens with its check, down from about 100 to 150 million.
+- Built skills are short (under 1,500 words): concrete choices about the finished piece and a fixed short reply, with no citations or source talk in answers. The evidence stays in `sources.md`.
+- For anyone's work: a known name, a niche practitioner, a colleague or your team, from public work or from files you give. It asks nothing unless there is too little material.
+- An automatic name-only pre-check: if Claude already knows the person well, the builder says so and builds a shorter skill.
+- The check is automatic: a trace of every move to its source, then a blind comparison on three held-back pieces against plain Claude and against Claude given only the name. The result is one of: beats name only, no clear gain, worse than name only.
+- New: update a skill with new material without rebuilding.
+- `scripts/check.py` rewritten for the short form (word cap, required sections, no source talk in the reply shape, no local paths).
+- Removed the three example skills (`way-of-simon-willison`, `way-of-paul-graham`, `way-of-lauren-tan`) and their showcase images. They were built with the old builder.
+- README and getting-started guide rewritten for the new builder.
+
 ## [0.1.3] - 2026-12-19
 
 - `way-of-lauren-tan`: a third example skill built by tradecraft. It writes a skill for a coding agent (a short SKILL.md, with a script where a rule can become a check that fails) the way Lauren Tan (poteto) writes the skills in their pstack plugin, and advises on working with coding agents. Label: tested. Its examples file keeps pstack's MIT license text.
