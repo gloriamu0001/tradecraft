@@ -4,6 +4,8 @@ All notable changes to tradecraft are listed here. Versions follow [semantic ver
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-21
+
 - `tradecraft` rebuilt as a lean builder. One short `SKILL.md` (about 1,600 words) replaces the old one and its five reference files (about 16,000 words). A build now uses about 1.5 million tokens with its check, down from about 100 to 150 million.
 - Built skills are short (under 1,500 words): concrete choices about the finished piece and a fixed short reply, with no citations or source talk in answers. The evidence stays in `sources.md`.
 - For anyone's work: a known name, a niche practitioner, a colleague or your team, from public work or from files you give. It asks nothing unless there is too little material.
