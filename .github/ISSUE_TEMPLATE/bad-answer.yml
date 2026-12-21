@@ -6,7 +6,7 @@ body:
     id: skill
     attributes:
       label: Skill
-      placeholder: "e.g. way-of-simon-willison"
+      placeholder: "e.g. way-of-adam-johnson"
     validations: {required: true}
   - type: input
     id: assistant
