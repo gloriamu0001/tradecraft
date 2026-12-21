@@ -58,7 +58,7 @@ Copy `templates/SKILL.template.md` and `templates/sources.md` into the skill fol
    - is written as an instruction, with no source talk and no counts in it.
    Group them by part of the piece. Include what the expert never does where plain Claude would.
 4. **Examples** (optional): one or two short examples of the expert's own work, cut to the bone, when seeing one teaches more than a rule.
-5. **Off the main job:** for a nearby request, still apply the moves that fit and the expert's two or three core judgements, in the same short reply. Do not fall back to generic advice, and do not tell the user to run tradecraft again.
+5. **Off the main job:** for a nearby request, still apply the moves that fit and the expert's two or three core judgements, in the same short reply. Do not fall back to generic advice or suggest rerunning tradecraft.
 6. **Reply:** a fixed template for the hand-over, at most about 150 words outside the piece itself. When the piece is saved as a file, the reply names the file and never pastes it again. It states assumptions in one line each. It never mentions sources, evidence, the expert's name (unless the user used it), or offers to explain "the reasons behind any point".
 
 A short script goes in `scripts/` only when the job needs a mechanical check the expert would run.
