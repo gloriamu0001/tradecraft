@@ -4,6 +4,10 @@ All notable changes to tradecraft are listed here. Versions follow [semantic ver
 
 ## [Unreleased]
 
+### Restored
+
+- The three example skills (way-of-simon-willison, way-of-paul-graham, way-of-lauren-tan) and their showcase docs are back. They were built with the earlier, longer builder.
+
 ## [0.1.4] - 2026-12-21
 
 - `tradecraft` rebuilt as a lean builder. One short `SKILL.md` (about 1,600 words) replaces the old one and its five reference files (about 16,000 words). A build now uses about 1.5 million tokens with its check, down from about 100 to 150 million.
