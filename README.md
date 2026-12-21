@@ -13,7 +13,7 @@ It helps most where Claude knows the person least. Give it their public work, or
 
 [Install](#install) · [Never used a terminal? Start here](docs/getting-started.md)
 
-<img src="docs/social-preview.png" alt="tradecraft: build an AI skill that does one job the way a named expert does it" width="100%">
+<img src="docs/social-preview.png" alt="tradecraft: build an AI skill that does one job the way a particular person does it" width="100%">
 
 </div>
 
